@@ -143,20 +143,43 @@ function tfp_dashboard_render_week_content()
 
 function tfp_dashboard_render_week_video_tab($week, $progress)
 {
-    $video_url = get_post_meta($week->ID, 'tfp_week_video_url', true);
+    $video_url = (string) get_post_meta($week->ID, 'tfp_week_video_url', true);
+    $bunny_embed_url = function_exists('tfp_dashboard_bunny_stream_embed_url')
+        ? tfp_dashboard_bunny_stream_embed_url($video_url)
+        : '';
+    $is_direct_video = function_exists('tfp_dashboard_is_direct_video_file_url')
+        ? tfp_dashboard_is_direct_video_file_url($video_url)
+        : false;
     $is_complete = !empty($progress['video']);
     ?>
     <div class="tfp-week__video-wrap">
-        <?php if ($video_url) : ?>
+        <?php if ($bunny_embed_url) : ?>
+            <iframe
+                class="tfp-week__video-frame"
+                src="<?php echo esc_url($bunny_embed_url); ?>"
+                title="<?php echo esc_attr(get_the_title($week)); ?>"
+                loading="lazy"
+                allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowfullscreen
+                data-tfp-week-bunny-video
+                data-lesson-id="<?php echo esc_attr($week->ID); ?>"
+                <?php echo $is_complete ? 'data-already-complete="1"' : ''; ?>
+            ></iframe>
+        <?php elseif ($is_direct_video) : ?>
             <video
                 class="tfp-week__video"
                 controls
+                preload="metadata"
                 data-tfp-week-video
                 data-lesson-id="<?php echo esc_attr($week->ID); ?>"
                 <?php echo $is_complete ? 'data-already-complete="1"' : ''; ?>
             >
                 <source src="<?php echo esc_url($video_url); ?>">
             </video>
+        <?php elseif ($video_url !== '') : ?>
+            <div class="tfp-week__video-missing">
+                <p><?php esc_html_e('This video URL is not a Bunny Stream embed URL. Please paste the Bunny Stream Embed URL from the Bunny dashboard.', 'tfp-dashboard'); ?></p>
+            </div>
         <?php else : ?>
             <div class="tfp-week__video-missing">
                 <p><?php esc_html_e('No video has been added for this week yet.', 'tfp-dashboard'); ?></p>

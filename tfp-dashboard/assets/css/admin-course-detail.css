@@ -2892,3 +2892,93 @@ body.tfp-global-overrides-open{overflow:hidden}
 @media(max-width:600px){
  .tfp-admin-course-detail-app .tfp-admin-insights-tooltip{max-width:min(245px,78vw);padding:9px 10px;font-size:10px}
 }
+
+/* Reading Editor — align the scrollable list height, gaps and scrollbar with Figma. */
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-ce2-list-heading {
+    margin-bottom: 4px;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-ce2-list-heading h3 {
+    padding-bottom: 5px;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-ce2-list-heading .tfp-ce2-add-toggle {
+    min-height: 28px;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-list {
+    height: 340px;
+    max-height: 340px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #72001A #EEEEEE;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-list::-webkit-scrollbar {
+    width: 6px;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-list::-webkit-scrollbar-track {
+    border-radius: 8px;
+    background: #EEEEEE;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-list::-webkit-scrollbar-thumb {
+    border: 1px solid #F7F7F7;
+    border-radius: 8px;
+    background: #72001A;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-list::-webkit-scrollbar-thumb:hover {
+    background: #8A1730;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-ce2-list-row {
+    min-height: 56px;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-item {
+    min-height: 56px;
+    gap: 4px;
+    padding: 8px 12px;
+}
+/* The Move row appears only after the existing Move button is clicked. */
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-move-row[hidden] {
+    display: none !important;
+}
+@media (max-width: 700px) {
+    .tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-list {
+        height: 220px;
+        max-height: 220px;
+    }
+}
+
+/* Reading Editor: empty lists collapse naturally; populated lists keep the Figma scroll height. */
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-list:not(:has(.tfp-ce2-list-row)) {
+    height: auto;
+    min-height: 48px;
+    max-height: none;
+    overflow: visible;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-list:has(.tfp-ce2-list-row) {
+    height: 340px;
+    max-height: 340px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+@media (max-width: 700px) {
+    .tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-list:not(:has(.tfp-ce2-list-row)) {
+        height: auto;
+        min-height: 48px;
+        max-height: none;
+        overflow: visible;
+    }
+    .tfp-admin-course-editor-app #tfp-reading-editor .tfp-editor-reading-list:has(.tfp-ce2-list-row) {
+        height: 220px;
+        max-height: 220px;
+    }
+}
+
+/* Match Reading list heading rhythm and Add button sizing to Homework list. */
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-ce2-list-heading {
+    margin-bottom: 9px;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-ce2-list-heading h3 {
+    padding-bottom: 8px;
+}
+.tfp-admin-course-editor-app #tfp-reading-editor .tfp-ce2-list-heading .tfp-ce2-add-toggle {
+    min-height: 30px;
+}

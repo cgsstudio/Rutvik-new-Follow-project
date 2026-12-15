@@ -46,15 +46,27 @@ add_action('init', function () {
  * Approved purchase-agreement content is configured by an administrator.
  * Empty content intentionally prevents collecting consent to a draft or placeholder.
  */
+function tfp_course_purchase_agreements_enabled() {
+    $settings = get_option('tfp_purchase_agreements', []);
+    $nda = isset($settings['nda_content']) ? trim((string) $settings['nda_content']) : '';
+    $course = isset($settings['course_agreement_content']) ? trim((string) $settings['course_agreement_content']) : '';
+    return !empty($settings['enabled']) && $nda !== '' && $course !== '';
+}
+
 function tfp_course_purchase_agreement_content($key) {
     $titles = [
         'nda' => __('NDA', 'tfp-dashboard'),
         'course_agreement' => __('Course Agreement', 'tfp-dashboard'),
     ];
-
+    $settings = get_option('tfp_purchase_agreements', []);
+    $content_keys = [
+        'nda' => 'nda_content',
+        'course_agreement' => 'course_agreement_content',
+    ];
+    $content_key = $content_keys[$key] ?? '';
     return [
         'title' => $titles[$key] ?? __('Agreement', 'tfp-dashboard'),
-        'body' => '',
+        'body' => ($content_key && isset($settings[$content_key])) ? (string) $settings[$content_key] : '',
     ];
 }
 
@@ -770,3 +782,122 @@ add_action('wp_ajax_tfp_sign_document', function () {
     update_post_meta($id,'_signed_ip',sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? ''));
     wp_send_json_success(['message'=>__('Document signed successfully.','tfp-dashboard'),'status'=>'signed']);
 });
+
+/* -------------------------------------------------------------------------
+ * Admin settings — Required purchase agreements
+ * ------------------------------------------------------------------------- */
+
+add_action('admin_menu', function () {
+    add_options_page(
+        __('TFP Purchase Agreements', 'tfp-dashboard'),
+        __('TFP Purchase Agreements', 'tfp-dashboard'),
+        'manage_options',
+        'tfp-purchase-agreements',
+        'tfp_purchase_agreements_render_admin_page'
+    );
+});
+
+add_action('admin_init', function () {
+    register_setting('tfp_purchase_agreements_group', 'tfp_purchase_agreements', 'tfp_purchase_agreements_sanitize_settings');
+});
+
+function tfp_purchase_agreements_sanitize_settings($input) {
+    $input = is_array($input) ? $input : [];
+    $nda = sanitize_textarea_field(wp_unslash($input['nda_content'] ?? ''));
+    $course = sanitize_textarea_field(wp_unslash($input['course_agreement_content'] ?? ''));
+    $enabled = !empty($input['enabled']);
+
+    if ($enabled && (trim($nda) === '' || trim($course) === '')) {
+        add_settings_error(
+            'tfp_purchase_agreements',
+            'tfp_purchase_agreements_missing_content',
+            __('Agreements were kept disabled. Add both the NDA and Course Agreement content before enabling signatures.', 'tfp-dashboard'),
+            'error'
+        );
+        $enabled = false;
+    }
+
+    $settings = [
+        'enabled' => $enabled ? 1 : 0,
+        'nda_content' => $nda,
+        'course_agreement_content' => $course,
+    ];
+
+    // Populate empty, unsigned purchase-agreement records with approved text.
+    // Existing signed records remain unchanged as their signed snapshots.
+    if ($enabled) {
+        $content_by_key = ['nda' => $nda, 'course_agreement' => $course];
+        foreach ($content_by_key as $agreement_key => $approved_content) {
+            $documents = get_posts([
+                'post_type' => 'tfp_student_document',
+                'post_status' => 'publish',
+                'posts_per_page' => -1,
+                'fields' => 'ids',
+                'meta_query' => [
+                    ['key' => '_tfp_purchase_agreement_key', 'value' => $agreement_key],
+                ],
+            ]);
+            foreach ($documents as $document_id) {
+                $status = (string) get_post_meta($document_id, '_status', true);
+                $existing_content = (string) get_post_meta($document_id, '_tfp_agreement_content', true);
+                if ($status !== 'signed' && trim($existing_content) === '') {
+                    update_post_meta($document_id, '_tfp_agreement_content', $approved_content);
+                }
+            }
+        }
+    }
+
+    return $settings;
+}
+
+function tfp_purchase_agreements_render_admin_page() {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('You do not have permission to manage purchase agreements.', 'tfp-dashboard'));
+    }
+    $settings = get_option('tfp_purchase_agreements', []);
+    $enabled = function_exists('tfp_course_purchase_agreements_enabled') && tfp_course_purchase_agreements_enabled();
+    ?>
+    <div class="wrap">
+        <h1><?php esc_html_e('The Follow Project — Purchase Agreements', 'tfp-dashboard'); ?></h1>
+        <p><?php esc_html_e('Manage the NDA and Course Agreement shown during student program checkout.', 'tfp-dashboard'); ?></p>
+
+        <?php if ($enabled) : ?>
+            <div class="notice notice-success inline"><p><strong><?php esc_html_e('Agreements are enabled.', 'tfp-dashboard'); ?></strong> <?php esc_html_e('Students must sign both agreements before continuing.', 'tfp-dashboard'); ?></p></div>
+        <?php else : ?>
+            <div class="notice notice-warning inline"><p><strong><?php esc_html_e('Agreements are disabled.', 'tfp-dashboard'); ?></strong> <?php esc_html_e('Checkout skips both agreement signatures. Use this for internal pre-Beta testing only; enable and verify both agreements before opening the Beta program to students.', 'tfp-dashboard'); ?></p></div>
+        <?php endif; ?>
+
+        <?php settings_errors('tfp_purchase_agreements'); ?>
+        <form method="post" action="options.php">
+            <?php settings_fields('tfp_purchase_agreements_group'); ?>
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><?php esc_html_e('Require Agreements', 'tfp-dashboard'); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="tfp_purchase_agreements[enabled]" value="1" <?php checked($enabled); ?>>
+                            <?php esc_html_e('Enable NDA and Course Agreement signing during checkout', 'tfp-dashboard'); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e('Leave unchecked to skip the agreement step during internal testing. Both agreement texts are required before this can be enabled.', 'tfp-dashboard'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="tfp-purchase-nda"><?php esc_html_e('NDA Content', 'tfp-dashboard'); ?></label></th>
+                    <td>
+                        <textarea id="tfp-purchase-nda" name="tfp_purchase_agreements[nda_content]" rows="14" class="large-text"><?php echo esc_textarea($settings['nda_content'] ?? ''); ?></textarea>
+                        <p class="description"><?php esc_html_e('Paste the client-approved NDA text here.', 'tfp-dashboard'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="tfp-purchase-course-agreement"><?php esc_html_e('Course Agreement Content', 'tfp-dashboard'); ?></label></th>
+                    <td>
+                        <textarea id="tfp-purchase-course-agreement" name="tfp_purchase_agreements[course_agreement_content]" rows="18" class="large-text"><?php echo esc_textarea($settings['course_agreement_content'] ?? ''); ?></textarea>
+                        <p class="description"><?php esc_html_e('Paste the client-approved Course Agreement text here.', 'tfp-dashboard'); ?></p>
+                    </td>
+                </tr>
+            </table>
+            <?php submit_button(__('Save Agreement Settings', 'tfp-dashboard')); ?>
+        </form>
+    </div>
+    <?php
+}

@@ -112,3 +112,67 @@ document.addEventListener('click', function (event) {
         }
     }
 });
+
+/* Course Setup: keep the first three lessons visible, then scroll inside the list. */
+document.addEventListener('DOMContentLoaded', function () {
+    function sizeCourseLessonLists() {
+        document.querySelectorAll('.tfp-course-setup-lesson-list').forEach(function (list) {
+            var lessons = list.querySelectorAll(':scope > .tfp-course-setup-lesson');
+
+            if (lessons.length <= 3) {
+                list.classList.remove('is-scrollable');
+                list.style.maxHeight = '';
+                return;
+            }
+
+            // Reserve the scrollbar gutter before measuring so the third card
+            // is fully visible when the list first becomes scrollable.
+            list.classList.add('is-scrollable');
+            list.style.maxHeight = 'none';
+
+            var listTop = list.getBoundingClientRect().top;
+            var thirdLessonBottom = lessons[2].getBoundingClientRect().bottom;
+            var visibleHeight = Math.ceil(thirdLessonBottom - listTop);
+
+            list.style.maxHeight = Math.max(visibleHeight, 240) + 'px';
+        });
+    }
+
+    sizeCourseLessonLists();
+    window.addEventListener('load', sizeCourseLessonLists);
+    window.addEventListener('resize', sizeCourseLessonLists, { passive: true });
+
+    // A fixed, accessible Back to Top control is shared by the admin console.
+    if (!document.querySelector('.tfp-admin-app') || document.querySelector('.tfp-admin-back-to-top')) {
+        return;
+    }
+
+    var backToTop = document.createElement('button');
+    backToTop.type = 'button';
+    backToTop.className = 'tfp-admin-back-to-top';
+    backToTop.setAttribute('aria-label', 'Back to top');
+    backToTop.setAttribute('title', 'Back to top');
+    backToTop.setAttribute('aria-hidden', 'true');
+    backToTop.tabIndex = -1;
+    backToTop.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span class="screen-reader-text">Back to top</span>';
+    document.body.appendChild(backToTop);
+
+    function updateBackToTopVisibility() {
+        var scrollPosition = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        var shouldShow = scrollPosition > 320;
+        backToTop.classList.toggle('is-visible', shouldShow);
+        backToTop.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+        backToTop.tabIndex = shouldShow ? 0 : -1;
+    }
+
+    window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+    updateBackToTopVisibility();
+
+    backToTop.addEventListener('click', function () {
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({
+            top: 0,
+            behavior: reduceMotion ? 'auto' : 'smooth'
+        });
+    });
+});

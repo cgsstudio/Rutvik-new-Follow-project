@@ -698,8 +698,10 @@ function tfp_admin_system_health_get_rows() {
         'fields' => 'all',
     ]);
     $rows = [];
+    $last_check = wp_date(get_option('date_format') . ', ' . get_option('time_format'));
 
     foreach ($users as $person) {
+        $user_id = (int) $person->ID;
         $roles = (array) $person->roles;
         $role_slug = !empty($roles) ? reset($roles) : '';
         $role_label = $role_slug ? translate_user_role(wp_roles()->roles[$role_slug]['name'] ?? ucfirst($role_slug)) : __('Unassigned', 'tfp-dashboard');
@@ -709,75 +711,140 @@ function tfp_admin_system_health_get_rows() {
             $role_label = __('Student', 'tfp-dashboard');
         }
 
-        $last_check = wp_date(get_option('date_format') . ', ' . get_option('time_format'));
+        $user_name = $person->display_name ?: $person->user_login;
+        $user_url = get_edit_user_link($user_id);
+        $add_row = static function ($system, $status, $issue, $url = '') use (&$rows, $user_id, $user_name, $role_label, $last_check, $user_url) {
+            $rows[] = [
+                'user_id' => $user_id,
+                'user' => $user_name,
+                'role' => $role_label,
+                'system' => $system,
+                'status' => in_array($status, ['good', 'attention', 'not_verified'], true) ? $status : 'not_verified',
+                'issue' => $issue,
+                'last_check' => $last_check,
+                'url' => $url ?: $user_url,
+            ];
+        };
 
-        // Account access is based on the project's existing deactivation flag.
-        $deactivated = (bool) get_user_meta($person->ID, '_tfp_deactivated', true);
-        $rows[] = [
-            'user_id' => $person->ID,
-            'user' => $person->display_name ?: $person->user_login,
-            'role' => $role_label,
-            'system' => __('Access', 'tfp-dashboard'),
-            'status' => $deactivated ? 'attention' : 'good',
-            'issue' => $deactivated ? __('Account paused by admin', 'tfp-dashboard') : __('No access restriction recorded', 'tfp-dashboard'),
-            'last_check' => $last_check,
-            'url' => get_edit_user_link($person->ID),
-        ];
+        // 1. Access: use the project's account deactivation flag and recorded login timestamp.
+        $deactivated = (bool) get_user_meta($user_id, '_tfp_deactivated', true);
+        $last_login = get_user_meta($user_id, '_tfp_last_login', true);
+        if (!$last_login) {
+            $last_login = get_user_meta($user_id, 'learndash-last-login', true);
+        }
+        if ($deactivated) {
+            $add_row(__('Access', 'tfp-dashboard'), 'attention', __('Account is deactivated by an administrator', 'tfp-dashboard'));
+        } elseif ($last_login) {
+            $add_row(__('Access', 'tfp-dashboard'), 'good', sprintf(__('Account is active; last login recorded %s', 'tfp-dashboard'), wp_date(get_option('date_format') . ' ' . get_option('time_format'), is_numeric($last_login) ? (int) $last_login : strtotime($last_login))));
+        } else {
+            $add_row(__('Access', 'tfp-dashboard'), 'not_verified', __('Account is active, but login history is not available', 'tfp-dashboard'));
+        }
 
-        // WooCommerce order statuses are the source of truth for billing alerts.
-        if (function_exists('wc_get_orders')) {
-            $orders = wc_get_orders([
-                'customer_id' => $person->ID,
+        // 2. Billing: flag unresolved WooCommerce orders; otherwise verify against orders/enrollment metadata.
+        if (!function_exists('wc_get_orders')) {
+            $add_row(__('Billing', 'tfp-dashboard'), 'not_verified', __('WooCommerce billing data is unavailable', 'tfp-dashboard'));
+        } else {
+            $unresolved_orders = wc_get_orders([
+                'customer_id' => $user_id,
                 'status' => ['pending', 'failed', 'on-hold'],
                 'limit' => 10,
                 'orderby' => 'date',
                 'order' => 'DESC',
                 'return' => 'objects',
             ]);
-            foreach ($orders as $order) {
-                $status = $order->get_status();
-                $issue = $status === 'failed'
-                    ? __('Payment failed on last attempt', 'tfp-dashboard')
-                    : ($status === 'on-hold'
-                        ? __('Payment is on hold', 'tfp-dashboard')
-                        : __('Payment is awaiting completion', 'tfp-dashboard'));
-                $date = $order->get_date_modified() ?: $order->get_date_created();
-                $rows[] = [
-                    'user_id' => $person->ID,
-                    'user' => $person->display_name ?: $person->user_login,
-                    'role' => $role_label,
-                    'system' => __('Billing', 'tfp-dashboard'),
-                    'status' => 'attention',
-                    'issue' => $issue,
-                    'last_check' => $date ? $date->date_i18n(get_option('date_format') . ', ' . get_option('time_format')) : __('Not recorded', 'tfp-dashboard'),
-                    'url' => function_exists('wc_get_endpoint_url') ? admin_url('post.php?post=' . absint($order->get_id()) . '&action=edit') : get_edit_user_link($person->ID),
-                ];
+            if (!empty($unresolved_orders)) {
+                foreach ($unresolved_orders as $order) {
+                    $order_status = $order->get_status();
+                    $issue = $order_status === 'failed'
+                        ? __('Payment failed', 'tfp-dashboard')
+                        : ($order_status === 'on-hold'
+                            ? __('Payment is on hold', 'tfp-dashboard')
+                            : __('Payment is pending', 'tfp-dashboard'));
+                    $order_date = $order->get_date_modified() ?: $order->get_date_created();
+                    $checked_at = $order_date ? $order_date->date_i18n(get_option('date_format') . ', ' . get_option('time_format')) : $last_check;
+                    $rows[] = [
+                        'user_id' => $user_id,
+                        'user' => $user_name,
+                        'role' => $role_label,
+                        'system' => __('Billing', 'tfp-dashboard'),
+                        'status' => 'attention',
+                        'issue' => sprintf('%s (Order #%d)', $issue, $order->get_id()),
+                        'last_check' => $checked_at,
+                        'url' => admin_url('post.php?post=' . absint($order->get_id()) . '&action=edit'),
+                    ];
+                }
+            } else {
+                $paid_orders = wc_get_orders([
+                    'customer_id' => $user_id,
+                    'status' => ['processing', 'completed'],
+                    'limit' => 1,
+                    'return' => 'ids',
+                ]);
+                $enrolled_courses = array_filter(array_keys(get_user_meta($user_id)), static function ($key) {
+                    return strpos($key, 'learndash_course_') === 0 && substr($key, -12) === '_enrolled_at';
+                });
+                if (!empty($paid_orders) || !empty($enrolled_courses)) {
+                    $add_row(__('Billing', 'tfp-dashboard'), 'good', __('No pending, failed, or on-hold payments found; paid order or course enrollment is recorded', 'tfp-dashboard'));
+                } else {
+                    $add_row(__('Billing', 'tfp-dashboard'), 'not_verified', __('No billing or course enrollment record found for this user', 'tfp-dashboard'));
+                }
             }
         }
 
-        // Existing project flag metadata is included only when it contains a real flag.
-        $flags = get_user_meta($person->ID, 'tfp_flags', true);
+        // 3. Documents: read the existing Student Documents post type and its user/status metadata.
+        $documents = get_posts([
+            'post_type' => 'tfp_student_document',
+            'post_status' => ['publish', 'private', 'draft', 'pending'],
+            'numberposts' => -1,
+            'meta_key' => '_user_id',
+            'meta_value' => $user_id,
+        ]);
+        if (empty($documents)) {
+            $add_row(__('Documents', 'tfp-dashboard'), 'not_verified', __('No user-linked NDA, agreement, or form record was found', 'tfp-dashboard'));
+        } else {
+            $pending_documents = [];
+            $document_names = [];
+            foreach ($documents as $document) {
+                $document_status = strtolower((string) get_post_meta($document->ID, '_status', true));
+                $signed_at = get_post_meta($document->ID, '_signed_at', true);
+                $document_names[] = $document->post_title;
+                if (in_array($document_status, ['pending', 'unsigned', 'incomplete', 'declined'], true) || (!$signed_at && !in_array($document_status, ['signed', 'complete', 'completed', 'approved'], true))) {
+                    $pending_documents[] = $document->post_title;
+                }
+            }
+            if (!empty($pending_documents)) {
+                $add_row(__('Documents', 'tfp-dashboard'), 'attention', sprintf(__('Document record requires review: %s', 'tfp-dashboard'), implode(', ', array_unique($pending_documents))));
+            } else {
+                $add_row(__('Documents', 'tfp-dashboard'), 'good', sprintf(__('Recorded documents have a completed or signed status: %s', 'tfp-dashboard'), implode(', ', array_unique($document_names))));
+            }
+        }
+
+        // 4. Integrations: presence of credentials/profile values is not proof of a live connection.
+        $discord_username = trim((string) get_user_meta($user_id, 'tfp_discord_username', true));
+        $smtp_active = function_exists('is_plugin_active') ? is_plugin_active('wp-mail-smtp/wp_mail_smtp.php') : in_array('wp-mail-smtp/wp_mail_smtp.php', (array) get_option('active_plugins', []), true);
+        $integration_detail = $discord_username
+            ? __('Discord username is saved; live Discord sync is not verified', 'tfp-dashboard')
+            : __('No Discord username is saved; live integration status is not verified', 'tfp-dashboard');
+        $integration_detail .= $smtp_active
+            ? __('. SMTP plugin is active, but per-user email delivery is not verified', 'tfp-dashboard')
+            : __('. SMTP plugin is not detected; email delivery is not verified', 'tfp-dashboard');
+        $add_row(__('Integrations', 'tfp-dashboard'), 'not_verified', $integration_detail);
+
+        // 5. Compliance: only report flags explicitly stored by the existing project.
+        $flags = get_user_meta($user_id, 'tfp_flags', true);
         if ($flags === '' || $flags === false) {
-            $flags = get_user_meta($person->ID, '_tfp_flags', true);
+            $flags = get_user_meta($user_id, '_tfp_flags', true);
         }
         $flag_count = is_array($flags) ? count($flags) : absint($flags);
         if ($flag_count > 0) {
-            $rows[] = [
-                'user_id' => $person->ID,
-                'user' => $person->display_name ?: $person->user_login,
-                'role' => $role_label,
-                'system' => __('Compliance', 'tfp-dashboard'),
-                'status' => 'attention',
-                'issue' => sprintf(_n('%s account flag requires review', '%s account flags require review', $flag_count, 'tfp-dashboard'), number_format_i18n($flag_count)),
-                'last_check' => $last_check,
-                'url' => get_edit_user_link($person->ID),
-            ];
+            $add_row(__('Compliance', 'tfp-dashboard'), 'attention', sprintf(_n('%s account flag requires review', '%s account flags require review', $flag_count, 'tfp-dashboard'), number_format_i18n($flag_count)));
+        } else {
+            $add_row(__('Compliance', 'tfp-dashboard'), 'good', __('No unresolved account flags are recorded', 'tfp-dashboard'));
         }
     }
 
     return $rows;
 }
-
 /** Render the responsive System Health directory. */
 function tfp_admin_system_health_render() {
     if (!is_user_logged_in()) {
@@ -890,6 +957,7 @@ function tfp_admin_system_health_render() {
                     <select id="tfp-health-status" name="health_status"><option value=""><?php esc_html_e('All Statuses', 'tfp-dashboard'); ?></option>
                         <option value="attention" <?php selected($status_filter, 'attention'); ?>><?php esc_html_e('Attention', 'tfp-dashboard'); ?></option>
                         <option value="good" <?php selected($status_filter, 'good'); ?>><?php esc_html_e('Good', 'tfp-dashboard'); ?></option>
+                        <option value="not_verified" <?php selected($status_filter, 'not_verified'); ?>><?php esc_html_e('Not Verified', 'tfp-dashboard'); ?></option>
                     </select>
                     <label class="screen-reader-text" for="tfp-health-system"><?php esc_html_e('Filter by system', 'tfp-dashboard'); ?></label>
                     <select id="tfp-health-system" name="health_system"><option value=""><?php esc_html_e('All Systems', 'tfp-dashboard'); ?></option>
@@ -906,7 +974,7 @@ function tfp_admin_system_health_render() {
                             <?php if ($page_rows) : foreach ($page_rows as $row) : ?>
                                 <tr>
                                     <td><strong><?php echo esc_html($row['user']); ?></strong></td><td><?php echo esc_html($row['role']); ?></td><td><?php echo esc_html($row['system']); ?></td>
-                                    <td><span class="tfp-admin-overview-status<?php echo $row['status'] === 'good' ? ' is-active' : ''; ?>"><?php echo $row['status'] === 'attention' ? esc_html__('Attention', 'tfp-dashboard') : esc_html__('Good', 'tfp-dashboard'); ?></span></td>
+                                    <td><span class="tfp-admin-overview-status<?php echo $row['status'] === 'good' ? ' is-active' : ('not_verified' === $row['status'] ? ' is-not-verified' : ''); ?>"><?php echo $row['status'] === 'attention' ? esc_html__('Attention', 'tfp-dashboard') : ($row['status'] === 'not_verified' ? esc_html__('Not Verified', 'tfp-dashboard') : esc_html__('Good', 'tfp-dashboard')); ?></span></td>
                                     <td><?php echo esc_html($row['issue']); ?></td><td><?php echo esc_html($row['last_check']); ?></td>
                                     <td><a class="tfp-admin-overview-view" href="<?php echo esc_url($row['url']); ?>"><?php esc_html_e('View', 'tfp-dashboard'); ?></a></td>
                                 </tr>

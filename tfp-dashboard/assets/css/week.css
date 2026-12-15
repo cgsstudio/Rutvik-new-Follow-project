@@ -218,6 +218,14 @@
     width: 100%;
 }
 
+.tfp-week__video-frame {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: #000;
+}
+
 .tfp-week__video-missing {
     padding: 60px 20px;
     text-align: center;

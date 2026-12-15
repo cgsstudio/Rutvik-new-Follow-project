@@ -1033,3 +1033,13 @@ fieldset>.tfp-dash-form__radio {
         padding-right: 16px;
     }
 }
+
+/* Student dashboard: start the breadcrumb at the top of the content column. */
+body.tfp-dashboard-body .tfp-dash-main {
+    padding-top: 0 !important;
+}
+
+/* The program details link is no longer part of the student Home card. */
+body.tfp-dashboard-body .tfp-program-card__details {
+    display: none !important;
+}

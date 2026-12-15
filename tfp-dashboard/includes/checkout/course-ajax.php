@@ -67,11 +67,11 @@ function tfp_course_cart_cohort_id()
 function tfp_course_ensure_purchase_agreements($user_id, $cohort_id) {
     $user_id = absint($user_id);
     $cohort_id = absint($cohort_id);
-    if (!$user_id || !$cohort_id) {
+    if (!$user_id || !$cohort_id || !function_exists('tfp_course_purchase_agreements_enabled') || !tfp_course_purchase_agreements_enabled()) {
         return [];
     }
 
-    // Do not create or display unsigned draft agreements. Only approved admin content may be signed.
+    // Only approved admin content may be signed.
     $agreement_content = function_exists('tfp_course_purchase_agreement_content')
         ? tfp_course_purchase_agreement_content('nda')
         : ['body' => ''];
@@ -121,6 +121,13 @@ function tfp_course_ensure_purchase_agreements($user_id, $cohort_id) {
             update_post_meta($document_id, '_tfp_agreement_content', sanitize_textarea_field($approved['body']));
         }
 
+        // Repair older pending records created before approved wording was configured.
+        $approved = $key === 'nda' ? $agreement_content : $course_content;
+        $current_content = (string) get_post_meta($document_id, '_tfp_agreement_content', true);
+        if (get_post_meta($document_id, '_status', true) !== 'signed' && trim($current_content) === '') {
+            update_post_meta($document_id, '_tfp_agreement_content', sanitize_textarea_field($approved['body']));
+        }
+
         $rows[] = [
             'id' => $document_id,
             'title' => $title,
@@ -141,6 +148,11 @@ function tfp_course_purchase_agreements($user_id, $cohort_id = 0) {
 }
 
 function tfp_course_purchase_agreements_signed($user_id, $cohort_id = 0) {
+    // Pre-Beta testing can bypass both signatures from the admin setting.
+    if (function_exists('tfp_course_purchase_agreements_enabled') && !tfp_course_purchase_agreements_enabled()) {
+        return true;
+    }
+
     $rows = tfp_course_purchase_agreements($user_id, $cohort_id);
     if (count($rows) !== 2) {
         return false;

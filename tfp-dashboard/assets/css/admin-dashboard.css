@@ -3503,3 +3503,600 @@ body.tfp-admin-dashboard-view .tfp-dash-table td {
         min-height: 18px;
     }
 }
+
+/* Shared Admin Console — accessible floating Back to Top control. */
+body.tfp-admin-dashboard-view .tfp-admin-back-to-top {
+    position: fixed !important;
+    right: 26px;
+    bottom: 26px;
+    z-index: 1400;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #00666E;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 48, 52, .22);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity .2s ease, transform .2s ease, background .2s ease, visibility .2s ease;
+    cursor: pointer;
+}
+
+body.tfp-admin-dashboard-view .tfp-admin-back-to-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+body.tfp-admin-dashboard-view .tfp-admin-back-to-top:hover {
+    background: #00505A;
+    color: #fff;
+}
+
+body.tfp-admin-dashboard-view .tfp-admin-back-to-top:focus-visible {
+    outline: 3px solid rgba(0, 102, 110, .3);
+    outline-offset: 3px;
+}
+
+body.tfp-admin-dashboard-view .tfp-admin-back-to-top svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+@media (max-width: 700px) {
+    body.tfp-admin-dashboard-view .tfp-admin-back-to-top {
+        right: 16px;
+        bottom: 16px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.tfp-admin-dashboard-view .tfp-admin-back-to-top {
+        transition: none;
+    }
+}
+
+
+/* Admin-wide date inputs use the shared TFP calendar icon and focus treatment.
+   Kept in this versioned stylesheet so Admin User/Course screens receive updates
+   even when the core dashboard stylesheet is cached. */
+body.tfp-admin-dashboard-view input[type="date"],
+body.tfp-admin-dashboard-view input[type="datetime-local"] {
+    box-sizing: border-box !important;
+    padding-right: 34px !important;
+    background-color: var(--tfp-dash-bg, #FFFFFF) !important;
+    background-image: url("https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/11/Vector-2.png") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 16px 18px !important;
+}
+
+body.tfp-admin-dashboard-view input[type="date"]::-webkit-calendar-picker-indicator,
+body.tfp-admin-dashboard-view input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 0 !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    cursor: pointer !important;
+}
+
+body.tfp-admin-dashboard-view input[type="date"]:focus,
+body.tfp-admin-dashboard-view input[type="datetime-local"]:focus {
+    border-color: var(--tfp-dash-teal, #00666E) !important;
+    outline: 2px solid rgba(0, 102, 110, .12) !important;
+    outline-offset: 1px !important;
+}
+
+
+
+
+/* Recent User Activity feed in the Users dashboard (real audit records). */
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-activity-list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0 14px 10px;
+}
+
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-activity-feed-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr) 12px;
+    align-items: center;
+    gap: 8px;
+    min-height: 29px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--tfp-dash-border);
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-activity-row.tfp-admin-users-activity-event-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr) 12px;
+    align-items: center;
+    gap: 8px;
+    min-height: 39px;
+    padding: 5px 4px;
+    border-bottom: 1px solid var(--tfp-dash-border);
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    text-decoration: none;
+}
+
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col1 {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col1 strong {
+    overflow: hidden;
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+}
+
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col1 time {
+    color: var(--tfp-dash-muted);
+    font-family: var(--tfp-dash-font);
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col2 {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col2 > span {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.25;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col2 > small {
+    display: block;
+    overflow: hidden;
+    color: var(--tfp-dash-muted);
+    font-family: var(--tfp-dash-font);
+    font-size: 8px;
+    font-weight: 400;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-chevron {
+    color: var(--tfp-dash-text);
+    font-size: 18px;
+}
+
+.tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-users-activity-event-row:hover {
+    background: var(--tfp-dash-hover-square);
+}
+
+@media (max-width: 700px) {
+    .tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-activity-feed-head,
+    .tfp-admin-users-home .tfp-admin-users-activity .tfp-admin-activity-row.tfp-admin-users-activity-event-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) 12px;
+        gap: 6px;
+    }
+}
+
+
+/* Users landing page - Figma-aligned spacing and metric presentation.
+   Scoped to this page and built exclusively with the shared TFP tokens. */
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-page-header.tfp-admin-users-home-header {
+    min-height: 112px;
+    margin: 0;
+    padding: 16px var(--tfp-admin-page-gutter, 32px) 14px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 2px solid var(--tfp-dash-maroon, #570506);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-header h1 {
+    margin: 0 0 6px;
+    font-family: var(--tfp-dash-font);
+    font-size: 36px;
+    line-height: 1.1;
+    font-weight: 750;
+    color: var(--tfp-dash-text);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-header p {
+    margin: 0;
+    font-family: var(--tfp-dash-font-alt);
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--tfp-dash-text);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-actions {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 8px;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-search {
+    width: 210px;
+    max-width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--tfp-dash-border);
+    border-radius: 7px;
+    background: var(--tfp-dash-bg);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-search input {
+    font-family: var(--tfp-dash-font);
+    font-size: 12px;
+    color: var(--tfp-dash-text);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-page-header .tfp-admin-add-user-btn {
+    min-height: 36px;
+    padding: 7px 13px;
+    border: 1px solid var(--tfp-dash-teal);
+    border-radius: 7px;
+    background: var(--tfp-dash-teal);
+    color: #FFFFFF !important;
+    font-family: var(--tfp-dash-font);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-page-header .tfp-admin-add-user-btn:hover {
+    border-color: var(--tfp-dash-teal-dark);
+    background: var(--tfp-dash-teal-dark);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 14px var(--tfp-admin-page-gutter, 32px) 36px;
+    overflow-x: clip;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-stats {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 12px;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-stats .tfp-admin-stat-card {
+    display: flex;
+    min-width: 0;
+    min-height: 74px;
+    height: 74px;
+    padding: 9px 14px;
+    border: 1px solid var(--tfp-dash-border);
+    border-radius: var(--tfp-dash-radius, 12px);
+    background: var(--tfp-dash-bg-soft);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .08);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-stats .tfp-admin-stat-card small {
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-stats .tfp-admin-stat-value {
+    display: flex;
+    min-height: 26px;
+    align-items: center;
+    gap: 9px;
+    margin-top: 2px;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-stats .tfp-admin-stat-value strong {
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 23px;
+    line-height: 1.1;
+    font-weight: 750;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-stats .tfp-admin-stat-card p {
+    margin: 3px 0 0;
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font-alt);
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-stats .tfp-admin-stat-trend {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    color: var(--tfp-dash-teal);
+    font-family: var(--tfp-dash-font);
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-stats .tfp-admin-stat-trend svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: stretch;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels > .tfp-admin-panel {
+    display: flex;
+    min-width: 0;
+    min-height: 372px;
+    height: 372px;
+    flex-direction: column;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--tfp-dash-border);
+    border-radius: 11px;
+    background: var(--tfp-dash-bg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels .tfp-admin-panel-heading {
+    display: flex;
+    min-height: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px 7px;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels .tfp-admin-panel-heading h2 {
+    margin: 0;
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 13px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels .tfp-admin-panel-heading > a {
+    margin-left: auto;
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 9px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels .tfp-admin-activity-list,
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels .tfp-admin-health-list,
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels .tfp-admin-payment-list {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 12px 8px;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-activity .tfp-admin-activity-feed-head {
+    display: grid;
+    min-height: 25px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr) 12px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 3px;
+    border-bottom: 1px solid var(--tfp-dash-border);
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 9px;
+    font-weight: 700;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-activity .tfp-admin-activity-row.tfp-admin-users-activity-event-row {
+    display: grid;
+    min-height: 29px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr) 12px;
+    align-items: center;
+    gap: 7px;
+    padding: 3px;
+    border-bottom: 1px solid var(--tfp-dash-border);
+    color: var(--tfp-dash-text);
+    text-decoration: none;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col1,
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col2 {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col1 strong {
+    overflow: hidden;
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col1 time {
+    overflow: hidden;
+    color: var(--tfp-dash-muted);
+    font-family: var(--tfp-dash-font);
+    font-size: 11px;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col2 > span {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.15;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-activity .tfp-admin-users-activity-event-row .tfp-admin-activity-col2 > small {
+    overflow: hidden;
+    color: var(--tfp-dash-muted);
+    font-family: var(--tfp-dash-font);
+    font-size: 7px;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-activity .tfp-admin-users-activity-event-row:hover {
+    background: var(--tfp-dash-status-success-bg);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-health .tfp-admin-health-row {
+    min-height: 52px;
+    padding: 5px 0;
+    border-bottom-color: var(--tfp-dash-border);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-health .tfp-admin-health-info strong,
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-payments .tfp-admin-payment-info strong {
+    color: var(--tfp-dash-text);
+    font-family: var(--tfp-dash-font);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-health .tfp-admin-health-info small,
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-payments .tfp-admin-payment-info small {
+    color: var(--tfp-dash-muted);
+    font-family: var(--tfp-dash-font);
+    font-size: 8px;
+    line-height: 1.2;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-payments .tfp-admin-payment-row {
+    min-height: 52px;
+    padding: 5px 3px;
+    gap: 8px;
+    border-bottom-color: var(--tfp-dash-border);
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-payments .tfp-admin-payment-status {
+    min-width: 62px;
+    min-height: 24px;
+    padding: 3px 8px;
+    font-family: var(--tfp-dash-font);
+    font-size: 9px;
+}
+
+@media (max-width: 700px) {
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-header {
+        min-height: 0;
+        align-items: flex-start;
+        flex-direction: column;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-actions {
+        width: 100%;
+    }
+
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-search {
+        flex: 1 1 auto;
+        width: auto;
+    }
+
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels > .tfp-admin-panel {
+        height: auto;
+        min-height: 320px;
+    }
+
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-payments {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 520px) {
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-content {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-home-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.tfp-admin-dashboard-view.tfp-admin-users-home-view .tfp-admin-users-payments {
+        grid-column: auto;
+    }
+}

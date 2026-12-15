@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TFP Dashboard
  * Description: Custom-coded student dashboard (Home, Grades, Communication, Documents, Calendar, Profile) for The Follow Project. Reuses helper functions from the TFP Authentication plugin. Not built with Elementor — fully custom templates for app-like behaviour and pixel-perfect design control.
- * Version: 1.3.14
+ * Version: 1.3.20
  * Author: The Follow Project
  * Text Domain: tfp-dashboard
  */
@@ -10,7 +10,7 @@
 if (!defined('ABSPATH'))
     exit;
 
-define('TFP_DASH_VERSION', '1.3.14');
+define('TFP_DASH_VERSION', '1.3.20');
 define('TFP_DASH_PATH', plugin_dir_path(__FILE__));
 define('TFP_DASH_URL', plugin_dir_url(__FILE__));
 
@@ -191,6 +191,7 @@ add_action('wp_enqueue_scripts', function () {
             'productId' => $product_id,
             'faApproved' => !empty($state['fa_status']) && $state['fa_status'] === 'approved',
             'faDiscount' => isset($state['fa_discount']) ? (int) $state['fa_discount'] : 0,
+            'purchaseAgreementsEnabled' => function_exists('tfp_course_purchase_agreements_enabled') ? tfp_course_purchase_agreements_enabled() : false,
         ]);
 
         if (function_exists('tfp_stripe_is_configured') && tfp_stripe_is_configured()) {
@@ -361,7 +362,8 @@ add_action('wp_enqueue_scripts', function () {
         wp_enqueue_style('tfp-dashboard-forms', TFP_DASH_URL . 'assets/css/forms.css', ['tfp-dashboard-components'], TFP_DASH_VERSION);
         wp_enqueue_style('tfp-dashboard-week', TFP_DASH_URL . 'assets/css/week.css', ['tfp-dashboard-components', 'tfp-dashboard-forms'], TFP_DASH_VERSION);
         wp_enqueue_style('tfp-dashboard-week-quiz', TFP_DASH_URL . 'assets/css/week-quiz.css', ['tfp-dashboard-week'], TFP_DASH_VERSION);
-        wp_enqueue_script('tfp-dashboard-week', TFP_DASH_URL . 'assets/js/week.js', [], TFP_DASH_VERSION, true);
+        wp_enqueue_script('tfp-bunny-playerjs', 'https://assets.mediadelivery.net/playerjs/playerjs-latest.min.js', [], null, true);
+        wp_enqueue_script('tfp-dashboard-week', TFP_DASH_URL . 'assets/js/week.js', ['tfp-bunny-playerjs'], TFP_DASH_VERSION, true);
         wp_enqueue_script('tfp-dashboard-week-homework', TFP_DASH_URL . 'assets/js/week-homework.js', ['tfp-dashboard-week'], TFP_DASH_VERSION, true);
         wp_enqueue_script('tfp-dashboard-week-quiz', TFP_DASH_URL . 'assets/js/week-quiz.js', ['tfp-dashboard-week'], TFP_DASH_VERSION, true);
         wp_enqueue_style('tfp-dashboard-week-test', TFP_DASH_URL . 'assets/css/week-test.css', ['tfp-dashboard-week-quiz'], TFP_DASH_VERSION);

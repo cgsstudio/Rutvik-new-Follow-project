@@ -385,8 +385,8 @@
         }
 
         function updateAgreementContinue() {
-            var ready = purchaseAgreements.length === 2 &&
-                purchaseAgreements.every(function (item) { return item.status === 'signed'; });
+            var ready = !CC.purchaseAgreementsEnabled || (purchaseAgreements.length === 2 &&
+                purchaseAgreements.every(function (item) { return item.status === 'signed'; }));
             var btn = document.querySelector('.tfp-course-continue-agreements');
             if (btn) { btn.disabled = !ready; }
             var tab = checkoutModal && checkoutModal.querySelector('.tfp-checkout-step-tab[data-step-link="contact"]');
@@ -745,8 +745,12 @@
             if (reviewContinue) {
                 event.preventDefault();
                 showCourseView('wizard');
-                renderPurchaseAgreements();
-                setActiveStep('agreements');
+                if (CC.purchaseAgreementsEnabled) {
+                    renderPurchaseAgreements();
+                    setActiveStep('agreements');
+                } else {
+                    setActiveStep('contact');
+                }
                 return;
             }
 

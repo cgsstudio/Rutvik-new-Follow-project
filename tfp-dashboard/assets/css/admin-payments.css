@@ -1174,3 +1174,106 @@ body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payouts-table-card > 
   font-size: 10px !important;
   line-height: 1.4 !important;
 }
+
+
+/* Final shared Payments date-control treatment.
+   Revenue Overview, Payouts and the Recent Transactions date field use one
+   Vector-2 icon size with a consistent inset and a transparent native hit area. */
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content input[type="date"] {
+    box-sizing: border-box !important;
+    padding-right: 34px !important;
+    background-color: var(--tfp-dash-bg, #FFFFFF) !important;
+    background-image: url("https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/11/Vector-2.png") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 16px 18px !important;
+    color-scheme: light;
+    outline: none;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content .tfp-payments-date input[type="date"] {
+    background-position: right 0 center !important;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content input[type="date"]::-webkit-calendar-picker-indicator {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 0 !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    cursor: pointer !important;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content input[type="date"]:focus {
+    border-color: var(--tfp-dash-teal, #00666E) !important;
+    outline: 2px solid rgba(0, 102, 110, .12) !important;
+    outline-offset: 1px !important;
+    box-shadow: none !important;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content .tfp-payments-date {
+    position: relative;
+    overflow: visible !important;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content .tfp-payments-date:focus-within {
+    position: relative;
+    z-index: 2;
+    border-color: var(--tfp-dash-teal, #00666E) !important;
+    outline: 2px solid rgba(0, 102, 110, .12) !important;
+    outline-offset: 1px !important;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content .tfp-payments-date input[type="date"]:focus {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+
+/* Recent Transactions date field: inset the actual Chromium picker indicator.
+   Keep the native picker clickable; render the supplied TFP calendar artwork
+   inside the indicator and reserve an 8px gap from the input's right border. */
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content .tfp-payments-transactions-heading > div form > input[type="date"] {
+    -webkit-appearance: auto !important;
+    appearance: auto !important;
+    padding-right: 8px !important;
+    background-image: none !important;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content .tfp-payments-transactions-heading > div form > input[type="date"]::-webkit-calendar-picker-indicator {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 16px !important;
+    min-width: 16px !important;
+    height: 18px !important;
+    margin: 0 8px 0 6px !important;
+    padding: 0 !important;
+    color: transparent !important;
+    background-image: url("https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/11/Vector-2.png") !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-size: 16px 18px !important;
+    filter: none !important;
+    cursor: pointer !important;
+}
+
+
+/* Unified calendar icon dimensions across all Payments screens:
+   Revenue Overview, Transaction Ledger, Payouts and Payment Refund History. */
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content input[type="date"],
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-refund-dashboard input[type="date"],
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-refund-filters input[type="date"] {
+    background-size: 16px 18px !important;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content input[type="date"]::-webkit-calendar-picker-indicator,
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-refund-dashboard input[type="date"]::-webkit-calendar-picker-indicator,
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-refund-filters input[type="date"]::-webkit-calendar-picker-indicator {
+    background-size: 16px 18px !important;
+}

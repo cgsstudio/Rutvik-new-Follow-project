@@ -967,3 +967,52 @@ body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content .tfp
     padding-right: 8px !important;
   }
 }
+
+
+/* Final date controls for Transaction Ledger.
+   Keep the supplied calendar artwork at 16 x 18px and inset from the border. */
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content .tfp-ledger-inner input[type="date"] {
+    box-sizing: border-box !important;
+    padding-right: 34px !important;
+    background-color: var(--tfp-dash-bg, #FFFFFF) !important;
+    background-image: url("https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/11/Vector-2.png") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 16px 18px !important;
+    color-scheme: light;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content .tfp-ledger-inner input[type="date"]::-webkit-calendar-picker-indicator {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 0 !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    cursor: pointer !important;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content .tfp-ledger-inner input[type="date"]:focus {
+    border-color: var(--tfp-dash-teal, #00666E) !important;
+    outline: 2px solid rgba(0, 102, 110, .12) !important;
+    outline-offset: 1px !important;
+    box-shadow: none !important;
+}
+
+
+/* Unified calendar icon dimensions across all Payments screens:
+   Revenue Overview, Transaction Ledger, Payouts and Payment Refund History. */
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content input[type="date"],
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-refund-dashboard input[type="date"],
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-refund-filters input[type="date"] {
+    background-size: 16px 18px !important;
+}
+
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-payments-content input[type="date"]::-webkit-calendar-picker-indicator,
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-refund-dashboard input[type="date"]::-webkit-calendar-picker-indicator,
+body.tfp-admin-dashboard-view.tfp-admin-payments-view .tfp-refund-filters input[type="date"]::-webkit-calendar-picker-indicator {
+    background-size: 16px 18px !important;
+}

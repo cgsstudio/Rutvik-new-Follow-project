@@ -146,7 +146,7 @@ table tbody tr:hover>td, table tbody tr:hover>th {
     background-color: transparent !important;
 }
 
-table tbody>tr:nth-child(odd)>td, 
+table tbody>tr:nth-child(odd)>td,
 table tbody>tr:nth-child(odd)>th{
     background-color: transparent !important;
 }
@@ -170,4 +170,45 @@ table tbody>tr:nth-child(odd)>th{
 /* Dropdown open hone par smooth flip */
 .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
     transform: translate(-50%, -50%) rotate(180deg) !important;
-}
+}
+
+/* Shared TFP calendar controls: consistent 16 x 18 icon size across
+   Admin, User, Course and Cohort dashboard date fields. */
+body.tfp-dashboard-body input[type="date"],
+body.tfp-dashboard-body input[type="datetime-local"],
+body.tfp-admin-dashboard-view input[type="date"],
+body.tfp-admin-dashboard-view input[type="datetime-local"] {
+    box-sizing: border-box !important;
+    padding-right: 34px !important;
+    background-color: var(--tfp-dash-bg, #FFFFFF) !important;
+    background-image: url("https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/11/Vector-2.png") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 16px 18px !important;
+}
+
+body.tfp-dashboard-body input[type="date"]::-webkit-calendar-picker-indicator,
+body.tfp-dashboard-body input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+body.tfp-admin-dashboard-view input[type="date"]::-webkit-calendar-picker-indicator,
+body.tfp-admin-dashboard-view input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 0 !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    cursor: pointer !important;
+}
+
+body.tfp-dashboard-body input[type="date"]:focus,
+body.tfp-dashboard-body input[type="datetime-local"]:focus,
+body.tfp-admin-dashboard-view input[type="date"]:focus,
+body.tfp-admin-dashboard-view input[type="datetime-local"]:focus {
+    border-color: var(--tfp-dash-teal, #00666E) !important;
+    outline: 2px solid rgba(0, 102, 110, .12) !important;
+    outline-offset: 1px !important;
+    box-shadow: none !important;
+}
