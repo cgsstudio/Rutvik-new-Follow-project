@@ -699,6 +699,7 @@ function tfp_admin_system_health_get_rows() {
     ]);
     $rows = [];
     $last_check = wp_date(get_option('date_format') . ', ' . get_option('time_format'));
+    $agreements_enabled = function_exists('tfp_course_purchase_agreements_enabled') && tfp_course_purchase_agreements_enabled();
 
     foreach ($users as $person) {
         $user_id = (int) $person->ID;
@@ -726,7 +727,7 @@ function tfp_admin_system_health_get_rows() {
             ];
         };
 
-        // 1. Access: use the project's account deactivation flag and recorded login timestamp.
+        // 1. Access: only report checks supported by actual account/login metadata.
         $deactivated = (bool) get_user_meta($user_id, '_tfp_deactivated', true);
         $last_login = get_user_meta($user_id, '_tfp_last_login', true);
         if (!$last_login) {
@@ -735,23 +736,51 @@ function tfp_admin_system_health_get_rows() {
         if ($deactivated) {
             $add_row(__('Access', 'tfp-dashboard'), 'attention', __('Account is deactivated by an administrator', 'tfp-dashboard'));
         } elseif ($last_login) {
-            $add_row(__('Access', 'tfp-dashboard'), 'good', sprintf(__('Account is active; last login recorded %s', 'tfp-dashboard'), wp_date(get_option('date_format') . ' ' . get_option('time_format'), is_numeric($last_login) ? (int) $last_login : strtotime($last_login))));
+            $login_timestamp = is_numeric($last_login) ? (int) $last_login : strtotime((string) $last_login);
+            if ($login_timestamp) {
+                $add_row(__('Access', 'tfp-dashboard'), 'good', sprintf(__('Account is active; last login recorded %s', 'tfp-dashboard'), wp_date(get_option('date_format') . ' ' . get_option('time_format'), $login_timestamp)));
+            } else {
+                $add_row(__('Access', 'tfp-dashboard'), 'not_verified', __('Account is active, but the stored login timestamp could not be interpreted', 'tfp-dashboard'));
+            }
         } else {
             $add_row(__('Access', 'tfp-dashboard'), 'not_verified', __('Account is active, but login history is not available', 'tfp-dashboard'));
         }
+        // Password hashes are intentionally never inspected or exposed as a health score.
+        $add_row(__('Access', 'tfp-dashboard'), 'not_verified', __('Password security cannot be verified from available WordPress account data', 'tfp-dashboard'));
 
-        // 2. Billing: flag unresolved WooCommerce orders; otherwise verify against orders/enrollment metadata.
+        // 2. Billing: match customer accounts and guest orders by account/billing email.
         if (!function_exists('wc_get_orders')) {
             $add_row(__('Billing', 'tfp-dashboard'), 'not_verified', __('WooCommerce billing data is unavailable', 'tfp-dashboard'));
         } else {
-            $unresolved_orders = wc_get_orders([
-                'customer_id' => $user_id,
-                'status' => ['pending', 'failed', 'on-hold'],
-                'limit' => 10,
-                'orderby' => 'date',
-                'order' => 'DESC',
-                'return' => 'objects',
-            ]);
+            $email = strtolower(trim((string) $person->user_email));
+            $find_orders = static function ($statuses) use ($user_id, $email) {
+                $found = [];
+                $queries = [
+                    ['customer_id' => $user_id],
+                ];
+                if ($email !== '' && is_email($email)) {
+                    $queries[] = ['billing_email' => $email];
+                    // Keep compatibility with checkouts that store the student's email in custom order meta.
+                    $queries[] = ['meta_query' => [['key' => 'billing_student_email', 'value' => $email, 'compare' => '=']]];
+                }
+                foreach ($queries as $query) {
+                    $orders = wc_get_orders(array_merge($query, [
+                        'status' => $statuses,
+                        'limit' => 30,
+                        'orderby' => 'date',
+                        'order' => 'DESC',
+                        'return' => 'objects',
+                    ]));
+                    foreach ((array) $orders as $order) {
+                        if ($order instanceof WC_Order) {
+                            $found[$order->get_id()] = $order;
+                        }
+                    }
+                }
+                return array_values($found);
+            };
+
+            $unresolved_orders = $find_orders(['pending', 'failed', 'on-hold']);
             if (!empty($unresolved_orders)) {
                 foreach ($unresolved_orders as $order) {
                     $order_status = $order->get_status();
@@ -762,6 +791,7 @@ function tfp_admin_system_health_get_rows() {
                             : __('Payment is pending', 'tfp-dashboard'));
                     $order_date = $order->get_date_modified() ?: $order->get_date_created();
                     $checked_at = $order_date ? $order_date->date_i18n(get_option('date_format') . ', ' . get_option('time_format')) : $last_check;
+                    $order_url = method_exists($order, 'get_edit_order_url') ? $order->get_edit_order_url() : admin_url('post.php?post=' . absint($order->get_id()) . '&action=edit');
                     $rows[] = [
                         'user_id' => $user_id,
                         'user' => $user_name,
@@ -770,76 +800,86 @@ function tfp_admin_system_health_get_rows() {
                         'status' => 'attention',
                         'issue' => sprintf('%s (Order #%d)', $issue, $order->get_id()),
                         'last_check' => $checked_at,
-                        'url' => admin_url('post.php?post=' . absint($order->get_id()) . '&action=edit'),
+                        'url' => $order_url,
                     ];
                 }
             } else {
-                $paid_orders = wc_get_orders([
-                    'customer_id' => $user_id,
-                    'status' => ['processing', 'completed'],
-                    'limit' => 1,
-                    'return' => 'ids',
-                ]);
+                $paid_orders = $find_orders(['processing', 'completed']);
                 $enrolled_courses = array_filter(array_keys(get_user_meta($user_id)), static function ($key) {
                     return strpos($key, 'learndash_course_') === 0 && substr($key, -12) === '_enrolled_at';
                 });
                 if (!empty($paid_orders) || !empty($enrolled_courses)) {
-                    $add_row(__('Billing', 'tfp-dashboard'), 'good', __('No pending, failed, or on-hold payments found; paid order or course enrollment is recorded', 'tfp-dashboard'));
+                    $add_row(__('Billing', 'tfp-dashboard'), 'good', __('No unresolved payments found for this account or matching billing email; a paid order or LearnDash enrollment is recorded', 'tfp-dashboard'));
                 } else {
-                    $add_row(__('Billing', 'tfp-dashboard'), 'not_verified', __('No billing or course enrollment record found for this user', 'tfp-dashboard'));
+                    $add_row(__('Billing', 'tfp-dashboard'), 'not_verified', __('No matching billing or course enrollment record was found for this user', 'tfp-dashboard'));
                 }
             }
         }
 
-        // 3. Documents: read the existing Student Documents post type and its user/status metadata.
+        // 3. Documents: compare records against the configured NDA/Course Agreement requirements.
         $documents = get_posts([
             'post_type' => 'tfp_student_document',
             'post_status' => ['publish', 'private', 'draft', 'pending'],
             'numberposts' => -1,
-            'meta_key' => '_user_id',
-            'meta_value' => $user_id,
+            'meta_query' => [['key' => '_user_id', 'value' => $user_id, 'compare' => '=']],
         ]);
-        if (empty($documents)) {
-            $add_row(__('Documents', 'tfp-dashboard'), 'not_verified', __('No user-linked NDA, agreement, or form record was found', 'tfp-dashboard'));
-        } else {
-            $pending_documents = [];
-            $document_names = [];
-            foreach ($documents as $document) {
-                $document_status = strtolower((string) get_post_meta($document->ID, '_status', true));
-                $signed_at = get_post_meta($document->ID, '_signed_at', true);
-                $document_names[] = $document->post_title;
-                if (in_array($document_status, ['pending', 'unsigned', 'incomplete', 'declined'], true) || (!$signed_at && !in_array($document_status, ['signed', 'complete', 'completed', 'approved'], true))) {
-                    $pending_documents[] = $document->post_title;
+        $agreement_docs = ['nda' => null, 'course_agreement' => null];
+        $pending_documents = [];
+        $other_documents = [];
+        foreach ($documents as $document) {
+            $key = (string) get_post_meta($document->ID, '_tfp_purchase_agreement_key', true);
+            $status = strtolower((string) get_post_meta($document->ID, '_status', true));
+            $signed_at = get_post_meta($document->ID, '_signed_at', true);
+            if (array_key_exists($key, $agreement_docs)) {
+                $agreement_docs[$key] = ['title' => $document->post_title, 'status' => $status, 'signed' => (bool) $signed_at || in_array($status, ['signed', 'complete', 'completed', 'approved'], true)];
+            } elseif (in_array($status, ['pending', 'unsigned', 'incomplete', 'declined', 'expired'], true)) {
+                $pending_documents[] = $document->post_title;
+            } else {
+                $other_documents[] = $document->post_title;
+            }
+        }
+        if (!empty($pending_documents)) {
+            $add_row(__('Documents', 'tfp-dashboard'), 'attention', sprintf(__('Existing document record requires review or signature: %s', 'tfp-dashboard'), implode(', ', array_unique($pending_documents))));
+        } elseif ($agreements_enabled) {
+            $missing_or_unsigned = [];
+            foreach ($agreement_docs as $key => $doc) {
+                if (!$doc || empty($doc['signed'])) {
+                    $missing_or_unsigned[] = $key === 'nda' ? 'NDA' : 'Course Agreement';
                 }
             }
-            if (!empty($pending_documents)) {
-                $add_row(__('Documents', 'tfp-dashboard'), 'attention', sprintf(__('Document record requires review: %s', 'tfp-dashboard'), implode(', ', array_unique($pending_documents))));
+            if (!empty($missing_or_unsigned)) {
+                $add_row(__('Documents', 'tfp-dashboard'), 'attention', sprintf(__('Required purchase agreement is missing or unsigned: %s', 'tfp-dashboard'), implode(', ', $missing_or_unsigned)));
             } else {
-                $add_row(__('Documents', 'tfp-dashboard'), 'good', sprintf(__('Recorded documents have a completed or signed status: %s', 'tfp-dashboard'), implode(', ', array_unique($document_names))));
+                $add_row(__('Documents', 'tfp-dashboard'), 'good', __('Both configured purchase agreements have signed records', 'tfp-dashboard'));
             }
+        } else {
+            $add_row(__('Documents', 'tfp-dashboard'), 'not_verified', __('Required agreement checks are not enabled/configured; existing records alone cannot confirm document completeness', 'tfp-dashboard'));
         }
 
-        // 4. Integrations: presence of credentials/profile values is not proof of a live connection.
+        // 4. Integrations: user profile fields and plugin presence do not prove live service connectivity.
         $discord_username = trim((string) get_user_meta($user_id, 'tfp_discord_username', true));
-        $smtp_active = function_exists('is_plugin_active') ? is_plugin_active('wp-mail-smtp/wp_mail_smtp.php') : in_array('wp-mail-smtp/wp_mail_smtp.php', (array) get_option('active_plugins', []), true);
+        $smtp_active = in_array('wp-mail-smtp/wp_mail_smtp.php', (array) get_option('active_plugins', []), true);
+        $smtp_options = get_option('wp_mail_smtp', []);
+        $smtp_configured = $smtp_active && is_array($smtp_options) && !empty($smtp_options['mail']['mailer']);
         $integration_detail = $discord_username
-            ? __('Discord username is saved; live Discord sync is not verified', 'tfp-dashboard')
-            : __('No Discord username is saved; live integration status is not verified', 'tfp-dashboard');
-        $integration_detail .= $smtp_active
-            ? __('. SMTP plugin is active, but per-user email delivery is not verified', 'tfp-dashboard')
-            : __('. SMTP plugin is not detected; email delivery is not verified', 'tfp-dashboard');
+            ? __('Discord username is saved in the profile; bot membership/sync is not verified', 'tfp-dashboard')
+            : __('No Discord username is saved in the profile; Discord membership is not verified', 'tfp-dashboard');
+        $integration_detail .= $smtp_configured
+            ? __('. SMTP plugin has mailer settings, but a successful delivery test is not available', 'tfp-dashboard')
+            : __('. SMTP delivery configuration is not confirmed', 'tfp-dashboard');
         $add_row(__('Integrations', 'tfp-dashboard'), 'not_verified', $integration_detail);
 
-        // 5. Compliance: only report flags explicitly stored by the existing project.
+        // 5. Compliance: a clear flag is an issue; absence of flags is not proof of compliance.
         $flags = get_user_meta($user_id, 'tfp_flags', true);
-        if ($flags === '' || $flags === false) {
+        if ($flags === '' || $flags === false || $flags === null) {
             $flags = get_user_meta($user_id, '_tfp_flags', true);
         }
-        $flag_count = is_array($flags) ? count($flags) : absint($flags);
-        if ($flag_count > 0) {
+        $has_flags = is_array($flags) ? !empty($flags) : (absint($flags) > 0 || (is_string($flags) && trim($flags) !== '' && $flags !== '0'));
+        if ($has_flags) {
+            $flag_count = is_array($flags) ? count($flags) : max(1, absint($flags));
             $add_row(__('Compliance', 'tfp-dashboard'), 'attention', sprintf(_n('%s account flag requires review', '%s account flags require review', $flag_count, 'tfp-dashboard'), number_format_i18n($flag_count)));
         } else {
-            $add_row(__('Compliance', 'tfp-dashboard'), 'good', __('No unresolved account flags are recorded', 'tfp-dashboard'));
+            $add_row(__('Compliance', 'tfp-dashboard'), 'not_verified', __('No unresolved account flags are recorded, but required compliance checks are not defined in the available project data', 'tfp-dashboard'));
         }
     }
 
