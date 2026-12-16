@@ -33,6 +33,7 @@ function tfp_force_custom_customer_email_templates() {
     $mailer = WC()->mailer();
     if (!$mailer) return;
     $emails = $mailer->get_emails();
+    
 
     foreach ([
         'WC_Email_Customer_New_Account',
