@@ -91,6 +91,26 @@ function tfp_admin_verification_escalation_trigger_attrs($row) {
     echo ' data-case-avatar="' . esc_url($row['avatar']) . '"';
 }
 
+/** Print safely escaped data for the paperwork details dialog. */
+function tfp_admin_verification_paperwork_trigger_attrs($row) {
+    $issued = (string) get_post_meta($row['id'], '_date_issued', true);
+    $issued_label = $issued !== '' ? mysql2date('M j, Y', $issued) : '';
+    $signed_at = (string) get_post_meta($row['id'], '_signed_at', true);
+    $signed = $row['raw_status'] === 'signed' || $signed_at !== '';
+    $signature_label = $signed ? __('Signed', 'tfp-dashboard') : ($row['raw_status'] === 'pending' ? __('Pending', 'tfp-dashboard') : '');
+    $can_remind = !$signed && in_array($row['raw_status'], ['pending', 'active'], true) && !empty($row['user_id']);
+    echo ' data-verification-paperwork-open aria-haspopup="dialog" aria-controls="tfp-verification-paperwork-dialog"';
+    echo ' data-case-name="' . esc_attr($row['name']) . '"';
+    echo ' data-case-issue="' . esc_attr($row['issue']) . '"';
+    echo ' data-case-status="' . esc_attr($row['status']) . '"';
+    echo ' data-case-status-class="' . esc_attr(sanitize_html_class(strtolower(str_replace(' ', '-', $row['status'])))) . '"';
+    echo ' data-case-avatar="' . esc_url($row['avatar']) . '"';
+    echo ' data-case-issued="' . esc_attr($issued_label) . '"';
+    echo ' data-case-signature="' . esc_attr($signature_label) . '"';
+    echo ' data-case-id="' . esc_attr($row['id']) . '"';
+    echo ' data-case-can-remind="' . ($can_remind ? '1' : '0') . '"';
+}
+
 /** Render Verification Ledger in the shared Admin Dashboard shell. */
 add_action('wp_ajax_tfp_admin_verification_remind', function () {
     check_ajax_referer('tfp_admin_verification', 'nonce');
@@ -160,7 +180,7 @@ function tfp_admin_verification_render() {
                 <td><div class="tfp-admin-verification-person"><img src="<?php echo esc_url($row['avatar']); ?>" alt=""><strong><?php echo esc_html($row['name']); ?></strong></div></td>
                 <td><?php echo esc_html(ucfirst($row['category'])); ?></td><td><?php echo esc_html($row['issue']); ?></td><td><?php echo esc_html($row['priority']); ?></td>
                 <td><span class="tfp-admin-verification-status is-<?php echo esc_attr(sanitize_html_class(strtolower(str_replace(' ', '-', $row['status'])))); ?>"><?php echo esc_html($row['status']); ?></span></td>
-                <td><div class="tfp-admin-verification-actions"><a href="<?php echo esc_url($row['url']); ?>" class="tfp-admin-verification-action"<?php if ($row['category'] === 'identity') { tfp_admin_verification_identity_trigger_attrs($row); } elseif ($row['category'] === 'billing') { tfp_admin_verification_billing_trigger_attrs($row); } ?>><?php esc_html_e('View', 'tfp-dashboard'); ?></a><a href="<?php echo esc_url($row['url']); ?>" class="tfp-admin-verification-action"><?php esc_html_e('Edit', 'tfp-dashboard'); ?></a><button type="button" class="tfp-admin-verification-remind" data-remind-type="<?php echo esc_attr($row['kind']); ?>" data-remind-id="<?php echo esc_attr($row['id']); ?>"><?php esc_html_e('Remind', 'tfp-dashboard'); ?></button></div></td>
+                <td><div class="tfp-admin-verification-actions"><a href="<?php echo esc_url($row['url']); ?>" class="tfp-admin-verification-action"<?php if ($row['category'] === 'identity') { tfp_admin_verification_identity_trigger_attrs($row); } elseif ($row['category'] === 'billing') { tfp_admin_verification_billing_trigger_attrs($row); } elseif ($row['category'] === 'paperwork' && $row['kind'] === 'document') { tfp_admin_verification_paperwork_trigger_attrs($row); } ?>><?php esc_html_e('View', 'tfp-dashboard'); ?></a><a href="<?php echo esc_url($row['url']); ?>" class="tfp-admin-verification-action"><?php esc_html_e('Edit', 'tfp-dashboard'); ?></a><button type="button" class="tfp-admin-verification-remind" data-remind-type="<?php echo esc_attr($row['kind']); ?>" data-remind-id="<?php echo esc_attr($row['id']); ?>"><?php esc_html_e('Remind', 'tfp-dashboard'); ?></button></div></td>
             </tr><?php endforeach; ?>
             <?php if (!$visible) : ?><tr data-verification-empty><td colspan="6"><?php esc_html_e('No verification records are available in this category.', 'tfp-dashboard'); ?></td></tr><?php endif; ?>
             </tbody></table></div>
@@ -169,6 +189,7 @@ function tfp_admin_verification_render() {
         <?php require __DIR__ . '/verification-identity-dialog.php'; ?>
         <?php require __DIR__ . '/verification-billing-dialog.php'; ?>
         <?php require __DIR__ . '/verification-escalation-dialog.php'; ?>
+        <?php require __DIR__ . '/verification-paperwork-dialog.php'; ?>
     </main>
     <?php
 }
