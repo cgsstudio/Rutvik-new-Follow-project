@@ -81,6 +81,16 @@ function tfp_admin_verification_billing_trigger_attrs($row) {
     echo ' data-case-avatar="' . esc_url($row['avatar']) . '"';
 }
 
+/** Print safely escaped data for the escalation details dialog. */
+function tfp_admin_verification_escalation_trigger_attrs($row) {
+    echo ' data-verification-escalation-open aria-haspopup="dialog" aria-controls="tfp-verification-escalation-dialog"';
+    echo ' data-case-name="' . esc_attr($row['name']) . '"';
+    echo ' data-case-issue="' . esc_attr($row['issue']) . '"';
+    echo ' data-case-status="' . esc_attr($row['status']) . '"';
+    echo ' data-case-status-class="' . esc_attr(sanitize_html_class(strtolower(str_replace(' ', '-', $row['status'])))) . '"';
+    echo ' data-case-avatar="' . esc_url($row['avatar']) . '"';
+}
+
 /** Render Verification Ledger in the shared Admin Dashboard shell. */
 add_action('wp_ajax_tfp_admin_verification_remind', function () {
     check_ajax_referer('tfp_admin_verification', 'nonce');
@@ -158,6 +168,7 @@ function tfp_admin_verification_render() {
         <?php endif; ?>
         <?php require __DIR__ . '/verification-identity-dialog.php'; ?>
         <?php require __DIR__ . '/verification-billing-dialog.php'; ?>
+        <?php require __DIR__ . '/verification-escalation-dialog.php'; ?>
     </main>
     <?php
 }
