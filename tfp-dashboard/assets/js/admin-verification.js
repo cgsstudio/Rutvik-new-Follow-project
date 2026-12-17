@@ -1,1 +1,66 @@
 (function(){'use strict';document.addEventListener('DOMContentLoaded',function(){var root=document.querySelector('[data-verification-page]');if(!root)return;root.addEventListener('click',function(event){var button=event.target.closest('[data-remind-id]');if(!button)return;event.preventDefault();if(button.disabled)return;var initial=button.textContent;button.disabled=true;button.textContent='Sending…';var data=new FormData();data.append('action','tfp_admin_verification_remind');data.append('nonce',root.dataset.remindNonce||'');data.append('case_id',button.dataset.remindId);data.append('case_type',button.dataset.remindType);fetch(root.dataset.ajaxUrl,{method:'POST',credentials:'same-origin',body:data}).then(function(response){return response.json().then(function(payload){if(!response.ok||!payload.success)throw new Error(payload.data&&payload.data.message?payload.data.message:'Unable to send reminder.');return payload;});}).then(function(payload){button.textContent='Sent';button.title=payload.data.message;}).catch(function(error){window.alert(error.message);button.textContent=initial;button.disabled=false;});});});})();
+
+(function () {
+    'use strict';
+    document.addEventListener('DOMContentLoaded', function () {
+        var root = document.querySelector('[data-verification-page]');
+        var overlay = root && root.querySelector('[data-identity-dialog-overlay]');
+        var dialog = overlay && overlay.querySelector('[role="dialog"]');
+        if (!root || !overlay || !dialog) return;
+        var opener = null;
+        var previousOverflow = '';
+
+        function closeDialog() {
+            if (overlay.hidden) return;
+            overlay.hidden = true;
+            document.body.style.overflow = previousOverflow;
+            if (opener && document.contains(opener)) opener.focus();
+            opener = null;
+        }
+
+        root.addEventListener('click', function (event) {
+            var trigger = event.target.closest('[data-verification-identity-open]');
+            if (!trigger || !root.contains(trigger)) return;
+            event.preventDefault();
+            opener = trigger;
+            overlay.querySelectorAll('[data-identity-name]').forEach(function (node) {
+                node.textContent = trigger.dataset.caseName || '—';
+            });
+            overlay.querySelector('[data-identity-issue]').textContent = trigger.dataset.caseIssue || '—';
+            var status = overlay.querySelector('[data-identity-status]');
+            status.textContent = trigger.dataset.caseStatus || '—';
+            status.className = 'tfp-identity-dialog-status';
+            var statusClass = trigger.dataset.caseStatusClass;
+            if (statusClass && /^[a-z0-9_-]+$/.test(statusClass)) status.classList.add('is-' + statusClass);
+            var avatar = overlay.querySelector('[data-identity-avatar]');
+            if (trigger.dataset.caseAvatar) {
+                avatar.src = trigger.dataset.caseAvatar;
+                avatar.hidden = false;
+            } else {
+                avatar.removeAttribute('src');
+                avatar.hidden = true;
+            }
+            previousOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            overlay.hidden = false;
+            dialog.focus();
+        });
+        overlay.addEventListener('click', function (event) {
+            if (event.target.closest('[data-identity-dialog-close]')) closeDialog();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (overlay.hidden) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeDialog();
+            } else if (event.key === 'Tab') {
+                var focusable = dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])');
+                if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
+                var first = focusable[0];
+                var last = focusable[focusable.length - 1];
+                if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { event.preventDefault(); last.focus(); }
+                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            }
+        });
+    });
+})();

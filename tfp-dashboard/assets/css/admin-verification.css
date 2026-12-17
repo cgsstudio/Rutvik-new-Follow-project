@@ -112,3 +112,40 @@ body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-admin-verificatio
 body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-admin-verification-billing .tfp-admin-verification-billing-table td:nth-child(2){white-space:normal;overflow-wrap:anywhere;word-break:normal}
 body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-admin-verification-billing .tfp-billing-review{display:inline-flex;min-height:42px;align-items:center;justify-content:center;box-sizing:border-box;padding:8px 13px;border:1px solid #006b73;border-radius:8px;background:#006b73;color:#fff;text-decoration:none;font-size:12px;font-weight:500;white-space:nowrap}
 body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-admin-verification-billing .tfp-billing-review:hover,body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-admin-verification-billing .tfp-billing-review:focus-visible{border-color:#00545b;background:#00545b;color:#fff}
+/* Identity exception dialog; scoped so existing verification panels stay unchanged. */
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-overlay[hidden]{display:none!important}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog{position:relative;z-index:1;width:504px;max-width:100%;max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;padding:24px;border:1px solid #c7c7c7;border-radius:10px;background:#dfe3e4;color:#151411;box-shadow:0 12px 40px rgba(0,0,0,.2);font-family:var(--tfp-dash-font,"Eudoxus Sans",sans-serif);outline:none}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:0 0 20px}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-header h2{margin:4px 0 8px;font-size:17px;font-weight:700;line-height:1.3}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-header p{margin:0;font:13px/1.4 Georgia,serif}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-close{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;background:transparent;color:#151411;font:28px/1 sans-serif;cursor:pointer}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-person{display:flex;align-items:center;gap:12px;min-height:80px;box-sizing:border-box;padding:16px 20px;background:#fff}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-person img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-person img[hidden]{display:none}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-person strong,body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-person small{display:block}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-person strong{font-size:16px;line-height:1.35}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-person small{margin-top:4px;font-size:11px;font-weight:600}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog h3{margin:18px 0 10px;font-size:16px;font-weight:700;line-height:1.3}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-details{margin:0;overflow:hidden;border-radius:12px;background:#fff}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-details div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:57px;box-sizing:border-box;padding:12px 24px;border-bottom:1px solid #ddd}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-details div:last-child{border-bottom:0}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-details dt,body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-details dd{margin:0;font-size:11px;font-weight:600}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-details dd{text-align:right;overflow-wrap:anywhere}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-status{display:inline-flex;min-height:27px;align-items:center;box-sizing:border-box;padding:4px 12px;border:1px solid #c3c8c9;border-radius:18px;background:#eef0f0;color:#242424;font-size:10px;white-space:nowrap}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-status.is-needs-review{border-color:#ff4d57;background:#fff;color:#d92735}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-status.is-pending{border-color:#d4a631;background:#f8ebc7;color:#9b7300}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-status.is-active{border-color:#006970;background:#e8f5f5;color:#006970}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-evidence{display:grid;gap:8px}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-evidence article{display:flex;min-height:214px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;border:1px solid #c7c7c7;border-radius:12px;background:#fff;text-align:center}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-evidence strong{margin-top:10px;font-size:14px}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-evidence small{font-size:11px;color:#7e8586}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-evidence button,body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-actions button{min-height:46px;padding:10px 16px;border:1px solid #c7c7c7;border-radius:8px;background:#fff;color:#151411;font:500 13px var(--tfp-dash-font,"Eudoxus Sans",sans-serif)}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-evidence button{margin-top:4px}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog textarea{display:block;width:100%;min-height:116px;box-sizing:border-box;padding:14px 16px;resize:vertical;border:1px solid #c7c7c7;border-radius:12px;background:#fff;color:#151411;font:14px/1.5 var(--tfp-dash-font,"Eudoxus Sans",sans-serif)}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-notice{margin:10px 0 0;color:#60686a;font-size:11px;line-height:1.4}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding-top:18px;border-top:1px solid #cfd4d4}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-actions .is-primary{border-color:#006b73;background:#006b73;color:#fff}
+body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog button:disabled,body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog textarea:disabled{opacity:.65;cursor:not-allowed}
+@media(max-width:540px){body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog{padding:20px 16px}body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-actions{flex-wrap:wrap}body.tfp-admin-dashboard-view.tfp-admin-verification-view .tfp-identity-dialog-actions button{flex:1 1 auto}}
