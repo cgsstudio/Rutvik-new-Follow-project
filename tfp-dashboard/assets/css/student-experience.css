@@ -1,0 +1,228 @@
+.tfp-exp-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .42);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px
+}
+
+.tfp-exp-modal.is-open {
+    display: flex
+}
+
+.tfp-exp-modal__box {
+    width: min(520px, 100%);
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .2)
+}
+
+.tfp-exp-modal__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 18px
+}
+
+.tfp-exp-modal__head h3 {
+    margin: 0;
+    font-size: 20px
+}
+
+.tfp-exp-modal__close {
+    border: 0 !important;
+    background: none;
+    font-size: 24px !important;
+    cursor: pointer !important;
+    color:#151411 !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+}
+
+.tfp-exp-modal__close:hover {
+    background: transparent !important;
+}
+
+.tfp-exp-modal label {
+    display: flex;
+    flex-direction: column;
+    row-gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 14px
+}
+
+.tfp-exp-modal input,
+.tfp-exp-modal textarea,
+.tfp-exp-modal select,
+.tfp-exp-modal input[type=date] {
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    box-sizing: border-box
+}
+
+.tfp-exp-modal__actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 18px
+}
+
+.tfp-exp-status,
+.tfp-exp-alert {
+    padding: 10px 12px;
+    background: #fff;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 12px
+}
+
+.tfp-exp-alert {
+    background: #fee2e2;
+    color: #991b1b
+}
+
+.tfp-exp-card {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: grid;
+    gap: 20px;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.tfp-exp-card .tfp-dash-btn {
+    width: max-content;
+    margin-top: 6px
+}
+
+.tfp-exp-loading {
+    font-size: 13px;
+    color: #6b7280
+}
+
+.tfp-cal-day.is-active {
+    outline: 2px solid #00666e;
+    outline-offset: -2px
+}
+
+.tfp-exp-table-wrap {
+    overflow: auto
+}
+
+.tfp-exp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 25px !important;
+}
+
+.tfp-exp-table th,
+.tfp-exp-table td {
+    padding: 14px 20px;
+    border-bottom: 1px solid #EAECF0;
+    text-align: left;
+    font-size: 13px
+}
+
+.tfp-exp-table th {
+    background: #DEE2E2;
+    font-weight: 700;
+    font-size: 14px !important;
+    line-height: 130% !important;
+}
+
+.tfp-exp-muted {
+    color: #6b7280
+}
+
+.tfp-exp-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items:center;
+}
+
+.tfp-exp-btn {
+    display: inline-flex !important;
+    align-items: center;
+    padding: 8px 12px !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 8px !important;
+    text-decoration: none;
+    background: #fff;
+    color: #151411 !important;
+    cursor: pointer !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 130%;
+}
+
+.tfp-exp-btn:hover,
+.tfp-exp-btn:focus {
+    color: #151411 !important;
+    background-color: #f3f4f6 !important;
+}
+
+
+.tfp-exp-empty {
+    padding: 30px;
+    text-align: center;
+    color: #C4C4C4;
+    border-top:1px solid #E5E7EB;
+}
+
+.tfp-exp-badge {
+    display: inline-flex;
+    padding: 4px 10px;
+    border: 1px solid #00666e;
+    border-radius: 999px;
+    color: #00666e;
+    font-size: 12px
+}
+
+.tfp-exp-grid {
+    display: grid;
+    gap: 10px
+}
+
+
+.tfp-exp-table tbody>tr:nth-child(odd)>td,
+.tfp-exp-table tbody>tr:nth-child(odd)>th {
+    background-color: #ffffff !important;
+    vertical-align: middle;
+}
+
+.tfp-exp-table td,
+.tfp-exp-table th {
+    border-right: 0 !important;
+    border-left: 0 !important;
+}
+
+.tfp-cancel-btn {
+    display: inline-flex !important;
+    padding: 12px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    background-color: #ffffff !important;
+    color: #151411 !important;
+    border: 1px solid #C4C4C4 !important;
+    border-radius: 8px !important;
+    font-family: var(--tfp-dash-font) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 130% !important;
+}

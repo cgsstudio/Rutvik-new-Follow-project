@@ -1,0 +1,90 @@
+/* =========================================================================
+   TFP Dashboard — Shared component layer
+   Shared UI primitives live here; page styles should contain only page-specific rules.
+   ========================================================================= */
+
+.tfp-dash-panel {
+    background: #fff;
+    border: 1px solid var(--tfp-dash-border);
+    border-radius: var(--tfp-dash-radius);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .05);
+}
+
+.tfp-dash-badge {
+    display: inline-flex;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--tfp-dash-bg-soft);
+}
+
+.tfp-dash-badge--success {
+    background: rgba(0, 102, 110, .12);
+    color: var(--tfp-dash-teal);
+}
+
+.tfp-dash-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tfp-dash-modal[hidden] { display: none; }
+
+.tfp-dash-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .4);
+}
+
+.tfp-dash-modal__box {
+    position: relative;
+    background: #fff;
+    border-radius: var(--tfp-dash-radius);
+    padding: 26px;
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.tfp-dash-modal__box h6 { margin: 0 0 4px; }
+
+
+/* Shared dashboard search control — reused by communication and facilitator views. */
+.tfp-dash-search{position:relative;width:100%}.tfp-dash-search__icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;pointer-events:none;color:#4b5563}.tfp-dash-search input{width:100%;height:38px;border-radius:8px;border:1px solid #d1d5db;padding:8px 12px 8px 36px;font-family:var(--tfp-dash-font,'Eudoxus Sans',sans-serif);font-size:13px;color:#111827;background:#fff;box-sizing:border-box}.tfp-dash-search input:focus{outline:none;border-color:var(--tfp-dash-teal);box-shadow:0 0 0 2px rgba(0,102,110,.1)}
+
+
+/* =========================================================================
+   Universal spacing utilities
+   Apply these shared primitives instead of inventing page-specific gaps.
+   ========================================================================= */
+.tfp-space-stack > * + * { margin-block-start: var(--tfp-layout-section-gap); }
+.tfp-space-stack-sm > * + * { margin-block-start: var(--tfp-space-3); }
+.tfp-space-stack-lg > * + * { margin-block-start: var(--tfp-space-8); }
+.tfp-space-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tfp-layout-control-gap);
+}
+.tfp-space-grid {
+    display: grid;
+    gap: var(--tfp-layout-card-gap);
+}
+.tfp-space-card { padding: var(--tfp-layout-card-padding); }
+.tfp-space-section { margin-block: var(--tfp-layout-section-gap); }
+
+@media (max-width: 767px) {
+    :root {
+        --tfp-layout-page-gutter: 16px;
+        --tfp-layout-section-gap: 20px;
+        --tfp-layout-card-gap: 12px;
+        --tfp-layout-card-padding: 12px;
+    }
+}

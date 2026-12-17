@@ -1,0 +1,894 @@
+/* =========================================================================
+   TFP Dashboard — Calendar Page
+   ========================================================================= */
+
+.tfp-cal-header-actions {
+    display: block;
+    width: 100%;
+    position: relative;
+}
+
+.tfp-cal-header-left {
+    display: block;
+    width: 100%;
+    border-bottom: 2px solid #570506;
+    padding-bottom: 20px;
+}
+
+.tfp-cal-skip-action {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    z-index: 2;
+}
+
+
+/* ----- Tabs ----- */
+.tfp-cal-tabs {
+    display: flex;
+    width: 100%;
+    border-bottom: 2px solid #E5E7EB;
+    margin-bottom: 24px;
+    margin-top: 24px;
+}
+
+.tfp-cal-tabs__link {
+    padding-bottom: 12px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 130%;
+    color: #C4C4C4;
+    margin-bottom: -2px;
+    border-bottom: 2px solid transparent;
+    padding-right:20px;
+    padding-left:20px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tfp-cal-tabs__link:hover {
+    color: var(--tfp-dash-teal);
+}
+
+.tfp-cal-tabs__link.is-active {
+    color: #151411;
+    border-bottom: 2px solid #00666E;
+    /* Assuming maroon from screenshot border */
+}
+
+/* ----- Main Layout ----- */
+.tfp-cal-layout {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+/* ----- Calendar Grid ----- */
+.tfp-cal-grid-area {
+    background: #fff;
+}
+
+.tfp-cal-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.tfp-cal-btn-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #C4C4C4;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 130%;
+    color: #151411;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.tfp-cal-btn-nav:hover {
+    background: #F9FAFB;
+}
+
+.tfp-cal-month-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+}
+
+.tfp-cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.tfp-cal-weekday {
+    font-size: 14px;
+    font-weight: 600;
+    color: #6B7280;
+}
+
+.tfp-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+}
+
+.tfp-cal-day {
+    aspect-ratio: 1 / 1;
+    border: 1px solid #C4C4C4;
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.tfp-cal-day:hover {
+    border-color: #9CA3AF;
+}
+
+.tfp-cal-day.is-inactive {
+    color: #D1D5DB;
+    pointer-events: none;
+    border-color: transparent;
+    background: #F9FAFB;
+    /* Subtle background for inactive days if needed, or just transparent */
+}
+
+.tfp-cal-day.is-inactive .tfp-cal-day-num {
+    color: #D1D5DB;
+}
+
+.tfp-cal-day-num {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.tfp-cal-day.is-selected {
+    border: 2px solid var(--tfp-dash-maroon, #570506);
+    /* Or red as per screenshot */
+    border-color: #EF4444;
+    /* Red border */
+}
+
+/* Event Pills */
+.tfp-cal-event-pill {
+    display: inline-block;
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 130%;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    box-shadow: 0px 2px 4px 0px #00000040;
+
+}
+
+.tfp-cal-event-pill--meeting {
+    background-color: #E1F4F2;
+    /* Light teal */
+    color: var(--tfp-dash-teal, #00666E);
+}
+
+.tfp-cal-event-pill--holiday {
+    background-color: #FEE2E2;
+    /* Light red */
+    color: #B91C1C;
+    /* Dark red */
+}
+
+/* ----- Sidebar Panel ----- */
+.tfp-cal-sidebar {
+    background: #DEE2E2;
+    border-radius: 11px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    border: 1px solid #C4C4C4;
+}
+
+.tfp-cal-sidebar-section__title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #151411;
+    line-height: 130%;
+    margin: 0 0 4px;
+}
+
+.tfp-cal-sidebar-section__desc {
+    font-size: 12px;
+    font-weight: 500;
+    color: #151411;
+    line-height: 180%;
+    margin: 0 0 16px;
+}
+
+.tfp-cal-sidebar-empty-state {
+    background: #fff;
+    border-radius: 12px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.tfp-cal-sidebar-empty-state svg {
+    width: 32px;
+    height: 32px;
+    color: #111827;
+    margin-bottom: 12px;
+}
+
+.tfp-cal-sidebar-empty-state p {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.tfp-cal-sidebar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tfp-cal-sidebar-item {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.tfp-cal-sidebar-item-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.tfp-cal-sidebar-item-date {
+    font-size: 12px;
+    color: #4B5563;
+    text-align: right;
+}
+
+@media (max-width: 992px) {
+    .tfp-cal-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Figma layout corrections
+   Keep the calendar grid inside its column and prevent long event/meeting
+   labels from creating horizontal page overflow.
+   ------------------------------------------------------------------------- */
+.tfp-cal-layout {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    min-width: 0;
+}
+
+.tfp-cal-grid-area,
+.tfp-cal-sidebar,
+.tfp-cal-grid,
+.tfp-cal-weekdays {
+    min-width: 0;
+}
+
+.tfp-cal-day {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.tfp-cal-event-pill {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.tfp-cal-sidebar {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.tfp-cal-sidebar-list {
+    min-width: 0;
+}
+
+.tfp-cal-sidebar-item {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.tfp-cal-sidebar-item-name {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tfp-cal-sidebar-item-date {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    margin-left: 8px;
+}
+
+@media (max-width: 1200px) {
+    .tfp-cal-layout {
+        grid-template-columns: minmax(0, 1fr) 276px;
+    }
+}
+
+@media (max-width: 992px) {
+    .tfp-cal-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .tfp-cal-sidebar {
+        width: 100%;
+    }
+}
+
+/* ----- Figma: Next Meetings sidebar ----- */
+.tfp-cal-sidebar-list--meetings {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    gap: 0;
+}
+
+.tfp-cal-sidebar-item--meeting {
+    width: 100%;
+    min-height: 72px;
+    box-sizing: border-box;
+    border: 0 !important;
+    border-bottom: 1px solid #D1D5D5 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    color: #151411 !important;
+    box-shadow: none !important;
+    padding: 12px 16px !important;
+    text-align: left !important;
+    display: inline-flex !important;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.tfp-cal-sidebar-item--meeting:last-child {
+    border-bottom: 0 !important;
+}
+
+.tfp-cal-sidebar-item--meeting:hover,
+.tfp-cal-sidebar-item--meeting:focus,
+.tfp-cal-sidebar-item--meeting:active {
+    background: #fff !important;
+    color: #151411 !important;
+    box-shadow: none !important;
+    outline: none;
+}
+
+.tfp-cal-sidebar-item--meeting .tfp-cal-sidebar-item-name {
+    color: #151411 !important;
+    flex: 0 1 45%;
+    min-width: 0;
+}
+
+.tfp-cal-sidebar-item--meeting .tfp-cal-sidebar-item-date {
+    color: #151411 !important;
+    flex: 0 0 auto;
+}
+
+/* =========================================================================
+   Figma: Calendar > My Requests
+   ========================================================================= */
+.tfp-cal-requests-card {
+    background: #fff;
+    border: 1px solid #D1D5D5;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 16px;
+}
+
+.tfp-cal-requests-toolbar {
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    background: #fff;
+}
+
+.tfp-cal-request-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 1px solid #D1D5D5;
+    border-radius: 7px;
+    color: #151411;
+    font-size: 13px;
+    line-height: 1;
+    background: #fff;
+}
+
+.tfp-cal-request-filter select {
+    border: 0 !important;
+    background: #fff !important;
+    color: #151411 !important;
+    font: inherit;
+    padding: 0 20px 0 0;
+    outline: none;
+    box-shadow: none !important;
+}
+
+
+
+.tfp-cal-requests-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tfp-cal-requests-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse !important;
+    table-layout: fixed;
+}
+
+.tfp-cal-requests-table th {
+    padding: 12px 16px;
+    background: #F8F9FA !important;
+    border-top: 1px solid #E5E7EB !important;
+    border-bottom: 1px solid #E5E7EB !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    color: #000000 !important;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 130%;
+    text-align: left;
+}
+
+.tfp-cal-requests-table td {
+    padding: 10px 16px;
+    background: #fff !important;
+    border: 0 !important;
+    border-bottom: 1px solid #E5E7EB !important;
+    color: #151411 !important;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.tfp-cal-requests-table tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+.tfp-cal-requests-table th:nth-child(1),
+.tfp-cal-requests-table td:nth-child(1) {
+    width: 180px;
+    min-width: 180px;
+}
+
+.tfp-cal-requests-table th:nth-child(2),
+.tfp-cal-requests-table td:nth-child(2) {
+    width: 150px;
+}
+
+.tfp-cal-requests-table th:nth-child(3),
+.tfp-cal-requests-table td:nth-child(3) {
+    width: auto;
+}
+
+.tfp-cal-requests-table th:nth-child(4),
+.tfp-cal-requests-table td:nth-child(4) {
+    width: 110px;
+}
+
+.tfp-cal-requests-table th:nth-child(5),
+.tfp-cal-requests-table td:nth-child(5) {
+    width: 100px;
+}
+
+.tfp-cal-requests-table td:nth-child(1),
+.tfp-cal-requests-table td:nth-child(2),
+.tfp-cal-requests-table td:nth-child(3),
+.tfp-cal-requests-table td:nth-child(4),
+.tfp-cal-requests-table td:nth-child(5) {
+    overflow: hidden;
+}
+
+.tfp-cal-request-category {
+    width: max-content;
+    max-width: none;
+    box-sizing: border-box;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+.tfp-cal-request-category {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 9px;
+    border-radius: 7px;
+    background: #847230;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 130%;
+    white-space: nowrap;
+}
+
+.tfp-cal-request-date {
+    display: block;
+    line-height: 1.25;
+}
+
+.tfp-cal-request-date small {
+    display: block;
+    font-size: 9px;
+    margin-top: 2px;
+}
+
+.tfp-cal-request-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 25px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.tfp-cal-request-status--approved {
+    background: #E2F2EF;
+    border: 1px solid #6AAEB0;
+    color: #151411;
+}
+
+.tfp-cal-request-status--pending {
+    background: #FFF4D8;
+    border: 1px solid #D9B86C;
+    color: #151411;
+}
+
+.tfp-cal-request-status--rejected,
+.tfp-cal-request-status--cancelled {
+    background: #FCE7E7;
+    border: 1px solid #E79A9A;
+    color: #151411;
+}
+
+/* Keep the action button visually inset from the request card edge. */
+.tfp-cal-requests-table th:last-child,
+.tfp-cal-requests-table td:last-child {
+    width: 120px !important;
+    min-width: 120px !important;
+    padding: 10px 16px !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+.tfp-cal-requests-table th:last-child {
+    text-align: center !important;
+}
+
+.tfp-cal-requests-table td:last-child .tfp-cal-revoke {
+    margin: 0 auto !important;
+}
+
+.tfp-cal-revoke {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 78px !important;
+    min-height: 32px;
+    padding: 0 12px !important;
+    border: 1px solid #AF1E2D !important;
+    border-radius: 8px !important;
+    background: #FBEAEA !important;
+    color: #151411 !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 130% !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+}
+
+.tfp-cal-requests-filter-empty{
+    text-align: center;
+    padding: 32px 0;
+}
+
+/* =========================================================================
+   Mobile responsive fixes
+   ========================================================================= */
+@media (max-width: 767px) {
+    /* Keep the skip CTA below the page description on small screens. */
+    .tfp-cal-header-actions {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .tfp-cal-header-left {
+        width: 100%;
+        border-bottom: 0;
+        padding-bottom: 12px;
+    }
+
+    .tfp-cal-skip-action {
+        position: static;
+        width: 100%;
+        padding: 0 0 16px;
+        border-bottom: 2px solid #570506;
+        box-sizing: border-box;
+    }
+
+    .tfp-cal-skip-action .tfp-cal-btn-skip {
+        display: flex;
+        width: 100%;
+        min-height: 48px;
+        box-sizing: border-box;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tfp-cal-tabs {
+        margin-top: 16px;
+    }
+
+    /* My Requests toolbar: allow filter and CTA to wrap instead of
+       overflowing or forcing a horizontal page scroll. */
+    .tfp-cal-requests-toolbar {
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        min-height: 0;
+    }
+
+    .tfp-cal-request-filter {
+        flex: 0 1 auto;
+        max-width: 100%;
+    }
+
+    .tfp-cal-requests-toolbar .tfp-cal-btn-skip,
+    .tfp-cal-requests-toolbar .tfp-cal-create-request {
+        flex: 1 1 180px;
+        min-width: 180px;
+        max-width: 100%;
+        min-height: 48px;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* Keep the request table readable. The table itself becomes horizontally
+       scrollable inside the card instead of shrinking into overlapping text. */
+    .tfp-cal-requests-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .tfp-cal-requests-table {
+        width: 780px;
+        min-width: 780px;
+        table-layout: fixed;
+    }
+
+    .tfp-cal-requests-table th,
+    .tfp-cal-requests-table td {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .tfp-cal-requests-table th,
+    .tfp-cal-requests-table td {
+        white-space: normal;
+        word-break: normal;
+    }
+}
+
+
+/* =========================================================================
+   Skip Request modal — SelectWoo reason field
+   ========================================================================= */
+.tfp-exp-modal .select2-container {
+    width: 100% !important;
+}
+
+.tfp-exp-modal .select2-container--default .select2-selection--single {
+    height: 46px !important;
+    border: 1px solid #151411 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    display: flex !important;
+    align-items: center !important;
+    position: relative !important;
+}
+
+.tfp-exp-modal .select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #151411 !important;
+    font-size: 16px !important;
+    line-height: 44px !important;
+    padding-left: 16px !important;
+    padding-right: 44px !important;
+    font-weight: 500 !important;
+}
+
+.tfp-exp-modal .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 44px !important;
+    width: 36px !important;
+    right: 8px !important;
+    top: 1px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.tfp-exp-modal .select2-container--default .select2-selection--single .select2-selection__arrow b {
+    margin: 0 !important;
+}
+
+.tfp-calendar-select-dropdown {
+    z-index: 100000 !important;
+}
+
+.tfp-calendar-select-dropdown .select2-results__option {
+    padding: 9px 16px !important;
+    font-size: 14px !important;
+    line-height: 130% !important;
+}
+
+.tfp-calendar-select-dropdown .select2-results__option--highlighted,
+.tfp-calendar-select-dropdown .select2-results__option--highlighted[aria-selected] {
+    background: #847230 !important;
+    color: #fff !important;
+}
+
+
+/* =========================================================================
+   My Requests — Revoke action + confirmation modal
+   ========================================================================= */
+.tfp-cal-revoke {
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease !important;
+}
+.tfp-cal-revoke:hover,
+.tfp-cal-revoke:focus-visible {
+    background: #AF1E2D !important;
+    border-color: #AF1E2D !important;
+    color: #fff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(175, 30, 45, .16) !important;
+    outline: none;
+}
+.tfp-cal-requests-table td:last-child {
+    text-align: center;
+}
+.tfp-cal-request-reason {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.tfp-cal-revoke-modal[hidden] {
+    display: none !important;
+}
+.tfp-cal-revoke-modal.is-open {
+    display: flex !important;
+}
+.tfp-cal-revoke-modal__box {
+    max-width: 430px;
+    padding: 28px !important;
+    border: 1px solid #D9DEDF !important;
+    border-radius: 14px !important;
+    box-shadow: 0 18px 50px rgba(0,0,0,.18) !important;
+    gap: 0 !important;
+}
+.tfp-cal-revoke-modal__icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FBEAEA;
+    border: 1px solid #E7A8AE;
+    color: #AF1E2D;
+    font-family: var(--tfp-dash-font);
+    font-size: 20px;
+    font-weight: 800;
+}
+.tfp-cal-revoke-modal__content h6 {
+    margin: 0 0 8px !important;
+    font-family: var(--tfp-dash-font);
+    font-size: 20px;
+    line-height: 1.25;
+    color: var(--tfp-dash-text);
+}
+.tfp-cal-revoke-modal__content p {
+    margin: 0;
+    color: var(--tfp-dash-muted);
+    font-family: var(--tfp-dash-font-alt);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.tfp-cal-revoke-modal__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 24px;
+}
+.tfp-cal-revoke-modal__actions button {
+    width: 100%;
+    min-height: 42px;
+    border-radius: 8px;
+    font-family: var(--tfp-dash-font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+.tfp-cal-revoke-modal__cancel {
+    border: 1px solid #C8CED0;
+    background: #F5F6F6;
+    color: #151411;
+}
+.tfp-cal-revoke-modal__cancel:hover {
+    background: #ECEFEF;
+}
+.tfp-cal-revoke-modal__confirm {
+    border: 1px solid #AF1E2D;
+    background: #AF1E2D;
+    color: #fff;
+}
+.tfp-cal-revoke-modal__confirm:hover {
+    background: #8F1825;
+    border-color: #8F1825;
+}
+.tfp-cal-revoke-modal__confirm:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+.tfp-cal-revoke-modal__status {
+    min-height: 18px;
+    margin-top: 10px;
+    color: var(--tfp-dash-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.tfp-cal-requests-empty{
+    padding: 20px;
+    text-align: center;
+    border-top: 1px solid #c4c4c4;
+}
