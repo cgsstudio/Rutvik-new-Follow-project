@@ -25,7 +25,7 @@ if (!defined('ABSPATH')) exit;
                         <td><span class="tfp-escalation-status is-<?php echo esc_attr(sanitize_html_class(strtolower(str_replace(' ', '-', $row['status'])))); ?>"><?php echo esc_html($row['status']); ?></span></td>
                         <td>
                             <?php if (!empty($row['url'])) : ?>
-                                <a class="tfp-escalation-view" href="<?php echo esc_url($row['url']); ?>"><?php esc_html_e('View Case', 'tfp-dashboard'); ?></a>
+                                <a class="tfp-escalation-view" href="<?php echo esc_url($row['url']); ?>"<?php tfp_admin_verification_escalation_trigger_attrs($row); ?>><?php esc_html_e('View Case', 'tfp-dashboard'); ?></a>
                             <?php else : ?>
                                 <span aria-label="<?php esc_attr_e('Case view unavailable', 'tfp-dashboard'); ?>">&mdash;</span>
                             <?php endif; ?>
