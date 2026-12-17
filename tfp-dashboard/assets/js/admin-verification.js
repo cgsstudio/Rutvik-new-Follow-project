@@ -64,3 +64,70 @@
         });
     });
 })();
+
+
+(function () {
+    'use strict';
+    document.addEventListener('DOMContentLoaded', function () {
+        var root = document.querySelector('[data-verification-page]');
+        var overlay = root && root.querySelector('[data-billing-dialog-overlay]');
+        var dialog = overlay && overlay.querySelector('[role="dialog"]');
+        if (!root || !overlay || !dialog) return;
+        var opener = null;
+        var previousOverflow = '';
+
+        function closeDialog() {
+            if (overlay.hidden) return;
+            overlay.hidden = true;
+            document.body.style.overflow = previousOverflow;
+            if (opener && document.contains(opener)) opener.focus();
+            opener = null;
+        }
+
+        root.addEventListener('click', function (event) {
+            var trigger = event.target.closest('[data-verification-billing-open]');
+            if (!trigger || !root.contains(trigger)) return;
+            event.preventDefault();
+            opener = trigger;
+            overlay.querySelectorAll('[data-billing-name]').forEach(function (node) {
+                node.textContent = trigger.dataset.caseName || '—';
+            });
+            overlay.querySelector('[data-billing-issue]').textContent = trigger.dataset.caseIssue || '—';
+            overlay.querySelector('[data-billing-form]').textContent = trigger.dataset.caseForm || '—';
+            var status = overlay.querySelector('[data-billing-status]');
+            status.textContent = trigger.dataset.caseStatus || '—';
+            status.className = 'tfp-identity-dialog-status';
+            var statusClass = trigger.dataset.caseStatusClass;
+            if (statusClass && /^[a-z0-9_-]+$/.test(statusClass)) status.classList.add('is-' + statusClass);
+            var avatar = overlay.querySelector('[data-billing-avatar]');
+            if (trigger.dataset.caseAvatar) {
+                avatar.src = trigger.dataset.caseAvatar;
+                avatar.hidden = false;
+            } else {
+                avatar.removeAttribute('src');
+                avatar.hidden = true;
+            }
+            previousOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            overlay.hidden = false;
+            dialog.focus();
+        });
+        overlay.addEventListener('click', function (event) {
+            if (event.target.closest('[data-billing-dialog-close]')) closeDialog();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (overlay.hidden) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeDialog();
+            } else if (event.key === 'Tab') {
+                var focusable = dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])');
+                if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
+                var first = focusable[0];
+                var last = focusable[focusable.length - 1];
+                if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { event.preventDefault(); last.focus(); }
+                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            }
+        });
+    });
+})();

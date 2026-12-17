@@ -25,7 +25,7 @@ if (!defined('ABSPATH')) exit;
                         <td><span aria-label="<?php esc_attr_e('Held funds unavailable', 'tfp-dashboard'); ?>">&mdash;</span></td>
                         <td>
                             <?php if (!empty($row['url'])) : ?>
-                                <a class="tfp-billing-review" href="<?php echo esc_url($row['url']); ?>"><?php esc_html_e('Review', 'tfp-dashboard'); ?></a>
+                                <a class="tfp-billing-review" href="<?php echo esc_url($row['url']); ?>"<?php tfp_admin_verification_billing_trigger_attrs($row); ?>><?php esc_html_e('Review', 'tfp-dashboard'); ?></a>
                             <?php else : ?>
                                 <span aria-label="<?php esc_attr_e('Review unavailable', 'tfp-dashboard'); ?>">&mdash;</span>
                             <?php endif; ?>
