@@ -39,8 +39,8 @@ if (!defined('ABSPATH')) exit;
         <textarea id="tfp-identity-admin-notes" rows="4" disabled placeholder="<?php esc_attr_e('Notes are not connected yet.', 'tfp-dashboard'); ?>"></textarea>
         <p class="tfp-identity-dialog-notice"><?php esc_html_e('Evidence, notes and verification actions are not connected yet.', 'tfp-dashboard'); ?></p>
         <footer class="tfp-identity-dialog-actions">
-            <button type="button" disabled><?php esc_html_e('Re-request Upload', 'tfp-dashboard'); ?></button>
-            <button type="button" class="is-primary" disabled><?php esc_html_e('Override & Approve', 'tfp-dashboard'); ?></button>
+            <button type="button" disabled><img src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/Arrow_Sub_Down_Left.png'); ?>" alt="" aria-hidden="true" width="24" height="24"><?php esc_html_e('Re-request Upload', 'tfp-dashboard'); ?></button>
+            <button type="button" class="is-primary" disabled><img src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/Check.png'); ?>" alt="" aria-hidden="true" width="24" height="24"><?php esc_html_e('Override & Approve', 'tfp-dashboard'); ?></button>
         </footer>
     </section>
 </div>
