@@ -1,1 +1,0 @@
-# Rutvik-new-Follow-project
