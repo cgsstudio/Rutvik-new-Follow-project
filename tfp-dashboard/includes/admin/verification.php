@@ -60,6 +60,16 @@ function tfp_admin_verification_rows() {
     return $rows;
 }
 
+/** Print safely escaped data for the identity details dialog. */
+function tfp_admin_verification_identity_trigger_attrs($row) {
+    echo ' data-verification-identity-open aria-haspopup="dialog" aria-controls="tfp-verification-identity-dialog"';
+    echo ' data-case-name="' . esc_attr($row['name']) . '"';
+    echo ' data-case-issue="' . esc_attr($row['issue']) . '"';
+    echo ' data-case-status="' . esc_attr($row['status']) . '"';
+    echo ' data-case-status-class="' . esc_attr(sanitize_html_class(strtolower(str_replace(' ', '-', $row['status'])))) . '"';
+    echo ' data-case-avatar="' . esc_url($row['avatar']) . '"';
+}
+
 /** Render Verification Ledger in the shared Admin Dashboard shell. */
 add_action('wp_ajax_tfp_admin_verification_remind', function () {
     check_ajax_referer('tfp_admin_verification', 'nonce');
@@ -129,12 +139,13 @@ function tfp_admin_verification_render() {
                 <td><div class="tfp-admin-verification-person"><img src="<?php echo esc_url($row['avatar']); ?>" alt=""><strong><?php echo esc_html($row['name']); ?></strong></div></td>
                 <td><?php echo esc_html(ucfirst($row['category'])); ?></td><td><?php echo esc_html($row['issue']); ?></td><td><?php echo esc_html($row['priority']); ?></td>
                 <td><span class="tfp-admin-verification-status is-<?php echo esc_attr(sanitize_html_class(strtolower(str_replace(' ', '-', $row['status'])))); ?>"><?php echo esc_html($row['status']); ?></span></td>
-                <td><div class="tfp-admin-verification-actions"><a href="<?php echo esc_url($row['url']); ?>" class="tfp-admin-verification-action"><?php esc_html_e('View', 'tfp-dashboard'); ?></a><a href="<?php echo esc_url($row['url']); ?>" class="tfp-admin-verification-action"><?php esc_html_e('Edit', 'tfp-dashboard'); ?></a><button type="button" class="tfp-admin-verification-remind" data-remind-type="<?php echo esc_attr($row['kind']); ?>" data-remind-id="<?php echo esc_attr($row['id']); ?>"><?php esc_html_e('Remind', 'tfp-dashboard'); ?></button></div></td>
+                <td><div class="tfp-admin-verification-actions"><a href="<?php echo esc_url($row['url']); ?>" class="tfp-admin-verification-action"<?php if ($row['category'] === 'identity') { tfp_admin_verification_identity_trigger_attrs($row); } ?>><?php esc_html_e('View', 'tfp-dashboard'); ?></a><a href="<?php echo esc_url($row['url']); ?>" class="tfp-admin-verification-action"><?php esc_html_e('Edit', 'tfp-dashboard'); ?></a><button type="button" class="tfp-admin-verification-remind" data-remind-type="<?php echo esc_attr($row['kind']); ?>" data-remind-id="<?php echo esc_attr($row['id']); ?>"><?php esc_html_e('Remind', 'tfp-dashboard'); ?></button></div></td>
             </tr><?php endforeach; ?>
             <?php if (!$visible) : ?><tr data-verification-empty><td colspan="6"><?php esc_html_e('No verification records are available in this category.', 'tfp-dashboard'); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </section>
         <?php endif; ?>
+        <?php require __DIR__ . '/verification-identity-dialog.php'; ?>
     </main>
     <?php
 }
