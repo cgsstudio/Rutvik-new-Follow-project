@@ -118,6 +118,8 @@ function tfp_admin_verification_render() {
             <?php require __DIR__ . '/verification-identity.php'; ?>
         <?php elseif ($filter === 'paperwork') : ?>
             <?php require __DIR__ . '/verification-paperwork.php'; ?>
+        <?php elseif ($filter === 'escalation') : ?>
+            <?php require __DIR__ . '/verification-escalations.php'; ?>
         <?php else : ?>
         <section class="tfp-admin-verification-panel"><h2><?php esc_html_e('Outstanding Exceptions', 'tfp-dashboard'); ?></h2>
             <div class="tfp-admin-verification-table-wrap"><table class="tfp-admin-verification-table tfp-admin-overview-table"><thead><tr><th><?php esc_html_e('Disciple / Facilitator', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Category', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Issue / Document', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Priority', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Status', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Actions', 'tfp-dashboard'); ?></th></tr></thead><tbody>
