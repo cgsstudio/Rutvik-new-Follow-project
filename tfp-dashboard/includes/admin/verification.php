@@ -114,6 +114,9 @@ function tfp_admin_verification_render() {
         <nav class="tfp-admin-verification-tabs" aria-label="<?php esc_attr_e('Verification categories', 'tfp-dashboard'); ?>">
             <?php foreach ($tabs as $key => $label) : ?><a class="<?php echo $filter === $key ? 'is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg(['view' => 'verification', 'verification_category' => $key], tfp_admin_dashboard_page_url())); ?>"><?php echo esc_html($label); ?></a><?php endforeach; ?>
         </nav>
+        <?php if ($filter === 'identity') : ?>
+            <?php require __DIR__ . '/verification-identity.php'; ?>
+        <?php else : ?>
         <section class="tfp-admin-verification-panel"><h2><?php esc_html_e('Outstanding Exceptions', 'tfp-dashboard'); ?></h2>
             <div class="tfp-admin-verification-table-wrap"><table class="tfp-admin-verification-table tfp-admin-overview-table"><thead><tr><th><?php esc_html_e('Disciple / Facilitator', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Category', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Issue / Document', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Priority', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Status', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Actions', 'tfp-dashboard'); ?></th></tr></thead><tbody>
             <?php foreach ($visible as $row) : ?><tr data-verification-row data-search="<?php echo esc_attr($row['search']); ?>">
@@ -125,6 +128,7 @@ function tfp_admin_verification_render() {
             <?php if (!$visible) : ?><tr data-verification-empty><td colspan="6"><?php esc_html_e('No verification records are available in this category.', 'tfp-dashboard'); ?></td></tr><?php endif; ?>
             </tbody></table></div>
         </section>
+        <?php endif; ?>
     </main>
     <?php
 }
