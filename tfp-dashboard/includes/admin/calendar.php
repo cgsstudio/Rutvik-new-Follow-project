@@ -1000,7 +1000,7 @@ function tfp_admin_calendar_render() {
                             <span><?php esc_html_e('Start Date', 'tfp-dashboard'); ?></span>
                             <span class="tfp-caladmin-input-wrap">
                                 <input type="date" name="date" required>
-                                <span class="tfp-caladmin-input-icon tfp-caladmin-input-icon--trigger" data-date-trigger><img src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/Vector-1.png'); ?>" alt="" aria-hidden="true"></span>
+                                <span class="tfp-caladmin-input-icon tfp-caladmin-input-icon--trigger" data-date-trigger><img src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/Vector-1-1.png'); ?>" alt="" aria-hidden="true"></span>
                             </span>
                         </label>
                         <div class="tfp-caladmin-field tfp-caladmin-field--full tfp-caladmin-field-row">
