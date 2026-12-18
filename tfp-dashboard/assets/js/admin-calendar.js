@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (meeting.cohort_url) {
                     var cta = el('a', 'tfp-caladmin-meeting-card__cta');
                     cta.href = meeting.cohort_url;
-                    cta.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+                    cta.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
                     cta.appendChild(document.createTextNode('View Cohort'));
                     actions.appendChild(cta);
                 }

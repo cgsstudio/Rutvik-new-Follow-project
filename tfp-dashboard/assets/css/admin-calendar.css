@@ -494,7 +494,7 @@ div.tfp-caladmin-side-row--empty {
 .tfp-caladmin-day-card {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
 }
 
 .tfp-caladmin-day-card__head {
@@ -508,7 +508,7 @@ div.tfp-caladmin-side-row--empty {
     margin: 0;
     color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 700;
     line-height: 1.35;
 }
@@ -582,19 +582,19 @@ button.tfp-caladmin-day-card__close {
 }
 
 .tfp-caladmin-meeting-card {
-    padding: 14px 16px;
+    padding: 18px;
     border: 0 !important;
-    border-left: 4px solid var(--tfp-dash-teal, #00666e) !important;
-    border-radius: 12px !important;
+    border-left: 5px solid var(--tfp-dash-teal, #00666e) !important;
+    border-radius: 14px !important;
     background: #ffffff !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, .06) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .07) !important;
 }
 
 .tfp-caladmin-meeting-card__title {
-    margin: 0 0 10px;
+    margin: 0 0 12px;
     color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     line-height: 1.35;
 }
@@ -610,8 +610,8 @@ button.tfp-caladmin-day-card__close {
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    width: 24px !important;
-    height: 24px !important;
+    width: 26px !important;
+    height: 26px !important;
     margin: 0 !important;
     border: 0 !important;
     border-radius: 50% !important;
@@ -638,7 +638,7 @@ button.tfp-caladmin-day-card__close {
     margin-left: auto;
     color: #6b6b6b !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
     white-space: nowrap;
 }
@@ -646,11 +646,11 @@ button.tfp-caladmin-day-card__close {
 .tfp-caladmin-meeting-card__tag {
     display: inline-block !important;
     width: auto !important;
-    margin: 10px 0 0 !important;
-    padding: 3px 9px !important;
-    border: 1px solid #cfe7df !important;
+    margin: 12px 0 0 !important;
+    padding: 4px 10px !important;
+    border: 0 !important;
     border-radius: 6px !important;
-    background: #e2f1ea !important;
+    background: #dff2e7 !important;
     color: var(--tfp-dash-teal, #00666e) !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
     font-size: 11px !important;
@@ -662,7 +662,7 @@ button.tfp-caladmin-day-card__close {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-top: 12px;
+    margin-top: 14px;
 }
 
 .tfp-caladmin-meeting-card__cta {
@@ -670,14 +670,14 @@ button.tfp-caladmin-day-card__close {
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
-    min-height: 38px;
-    padding: 0 15px !important;
+    min-height: 42px;
+    padding: 0 18px !important;
     border: 1px solid var(--tfp-dash-teal, #00666e) !important;
     border-radius: 8px !important;
     background: var(--tfp-dash-teal, #00666e) !important;
     color: #ffffff !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
-    font-size: 13px !important;
+    font-size: 13.5px !important;
     font-weight: 650 !important;
     line-height: 1 !important;
     text-decoration: none !important;
