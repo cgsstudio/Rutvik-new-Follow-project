@@ -677,10 +677,10 @@ function tfp_admin_calendar_render() {
                 </div>
                 <div class="tfp-caladmin-header-actions">
                     <button type="button" class="tfp-caladmin-btn" data-open-offday-modal>
-                        <span aria-hidden="true">+</span> <?php esc_html_e('Off Day', 'tfp-dashboard'); ?>
+                        <img class="tfp-caladmin-btn__icon" src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/Black-plus.png'); ?>" alt="" aria-hidden="true"> <?php esc_html_e('Off Day', 'tfp-dashboard'); ?>
                     </button>
                     <button type="button" class="tfp-caladmin-btn tfp-caladmin-btn--primary" data-open-meeting-modal>
-                        <span aria-hidden="true">+</span> <?php esc_html_e('Add Meeting', 'tfp-dashboard'); ?>
+                        <img class="tfp-caladmin-btn__icon" src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/white-plus.png'); ?>" alt="" aria-hidden="true"> <?php esc_html_e('Add Meeting', 'tfp-dashboard'); ?>
                     </button>
                 </div>
             </header>

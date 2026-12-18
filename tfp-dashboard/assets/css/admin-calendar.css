@@ -54,6 +54,13 @@ button.tfp-caladmin-btn {
     color: inherit !important;
 }
 
+.tfp-caladmin-btn img.tfp-caladmin-btn__icon {
+    display: block !important;
+    width: 13px !important;
+    height: 13px !important;
+    object-fit: contain;
+}
+
 .tfp-caladmin-btn--primary,
 button.tfp-caladmin-btn--primary {
     border-color: var(--tfp-dash-teal, #00666e) !important;
