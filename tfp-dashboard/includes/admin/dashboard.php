@@ -113,7 +113,7 @@ function tfp_admin_dashboard_nav_items() {
         ['slug' => 'documents', 'label' => __('Documents', 'tfp-dashboard'), 'url' => function_exists('tfp_admin_documents_url') ? tfp_admin_documents_url() : add_query_arg('view', 'documents', $dashboard_url)],
         ['slug' => 'communication', 'label' => __('Communication', 'tfp-dashboard'), 'url' => add_query_arg('view', 'communication', $dashboard_url)],
         ['slug' => 'verification', 'label' => __('Verification', 'tfp-dashboard'), 'url' => add_query_arg('view', 'verification', $dashboard_url)],
-        ['slug' => 'calendar', 'label' => __('Calendar', 'tfp-dashboard'), 'url' => admin_url('admin.php?page=tfp-attendance-history')],
+        ['slug' => 'calendar', 'label' => __('Calendar', 'tfp-dashboard'), 'url' => function_exists('tfp_admin_calendar_url') ? tfp_admin_calendar_url() : admin_url('admin.php?page=tfp-attendance-history')],
         ['slug' => 'reports', 'label' => __('Reports', 'tfp-dashboard'), 'url' => admin_url('admin.php?page=tfp-weekly-submissions')],
         ['slug' => 'settings', 'label' => __('Settings', 'tfp-dashboard'), 'url' => admin_url('options-general.php')],
         ['slug' => 'profile', 'label' => __('Profile', 'tfp-dashboard'), 'url' => admin_url('profile.php')],

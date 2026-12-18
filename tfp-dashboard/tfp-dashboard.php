@@ -116,6 +116,7 @@ require_once TFP_DASH_PATH . 'includes/page-grades.php';
 require_once TFP_DASH_PATH . 'includes/page-documents.php';
 require_once TFP_DASH_PATH . 'includes/page-calendar.php';
 require_once TFP_DASH_PATH . 'includes/student-experience.php';
+require_once TFP_DASH_PATH . 'includes/admin/calendar.php';
 
 add_action('template_redirect', function () {
     if (function_exists('tfp_dashboard_is_dashboard_page') && tfp_dashboard_is_dashboard_page()) {
