@@ -574,7 +574,10 @@ add_action('wp_ajax_tfp_admin_calendar_delete_meeting', function () {
 function tfp_admin_calendar_render_day_panel($payload) {
     if (!$payload) {
         ?>
-        <h3><?php esc_html_e('Select a day', 'tfp-dashboard'); ?></h3>
+        <div class="tfp-caladmin-side-head">
+            <h3><?php esc_html_e('Select a day', 'tfp-dashboard'); ?></h3>
+            <button type="button" class="tfp-caladmin-day-card__close" data-close-sidebar aria-label="<?php esc_attr_e('Close panel', 'tfp-dashboard'); ?>">×</button>
+        </div>
         <p class="tfp-caladmin-side-desc"><?php esc_html_e('Click any date to see details', 'tfp-dashboard'); ?></p>
         <div class="tfp-caladmin-day-empty">
             <div class="tfp-caladmin-day-empty__icon" aria-hidden="true">

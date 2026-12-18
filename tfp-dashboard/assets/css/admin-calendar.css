@@ -367,12 +367,31 @@ button.tfp-caladmin-day:hover {
     letter-spacing: -.2px;
 }
 
+.tfp-caladmin-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tfp-caladmin-side-head h3 {
+    margin: 0;
+}
+
 .tfp-caladmin-side-desc {
     margin: 0 0 12px;
     color: #5c5c5c !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 12.5px;
     line-height: 1.45;
+}
+
+.tfp-caladmin-sidebar[hidden] {
+    display: none !important;
+}
+
+.tfp-caladmin-layout.is-sidebar-hidden {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .tfp-caladmin-side-list {

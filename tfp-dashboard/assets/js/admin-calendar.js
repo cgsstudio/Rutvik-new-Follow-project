@@ -40,7 +40,16 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderEmptyPanel() {
         if (!dayPanel) return;
         dayPanel.innerHTML = '';
-        dayPanel.appendChild(el('h3', '', 'Select a day'));
+
+        var head = el('div', 'tfp-caladmin-side-head');
+        head.appendChild(el('h3', '', 'Select a day'));
+        var closePanel = el('button', 'tfp-caladmin-day-card__close', '×');
+        closePanel.type = 'button';
+        closePanel.setAttribute('data-close-sidebar', '');
+        closePanel.setAttribute('aria-label', 'Close panel');
+        head.appendChild(closePanel);
+        dayPanel.appendChild(head);
+
         dayPanel.appendChild(el('p', 'tfp-caladmin-side-desc', 'Click any date to see details'));
         var box = el('div', 'tfp-caladmin-day-empty');
         var icon = el('div', 'tfp-caladmin-day-empty__icon');
@@ -132,7 +141,15 @@ document.addEventListener('DOMContentLoaded', function () {
         dayPanel.appendChild(card);
     }
 
+    function reopenSidebar() {
+        var sidebar = document.querySelector('.tfp-caladmin-sidebar');
+        var layout = document.querySelector('.tfp-caladmin-layout');
+        if (sidebar) sidebar.hidden = false;
+        if (layout) layout.classList.remove('is-sidebar-hidden');
+    }
+
     function selectDate(date) {
+        reopenSidebar();
         document.querySelectorAll('.tfp-caladmin-day.is-selected').forEach(function (node) {
             node.classList.remove('is-selected');
         });
@@ -171,6 +188,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 node.classList.remove('is-selected');
             });
             renderEmptyPanel();
+        }
+    });
+
+    // Close the whole sidebar panel (empty state ×). Clicking a date reopens it.
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('[data-close-sidebar]')) {
+            var sidebar = document.querySelector('.tfp-caladmin-sidebar');
+            var layout = document.querySelector('.tfp-caladmin-layout');
+            if (sidebar) sidebar.hidden = true;
+            if (layout) layout.classList.add('is-sidebar-hidden');
         }
     });
 
