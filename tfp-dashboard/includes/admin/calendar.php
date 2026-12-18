@@ -236,10 +236,13 @@ function tfp_admin_calendar_all_off_days() {
 function tfp_admin_calendar_meeting_row($args) {
     $time = isset($args['time']) ? (string) $args['time'] : '00:00';
     $date = isset($args['date']) ? (string) $args['date'] : '';
-    $tz_label = $date ? date_i18n('T', strtotime($date . ' ' . $time)) : '';
-    // Clean up verbose offsets like "GMT+0000" into a short label.
-    if (preg_match('/^GMT([+-])(\d{2})(\d{2})$/', $tz_label, $m)) {
-        $tz_label = ($m[1] . $m[2] . $m[3]) === '+0000' ? 'UTC' : 'GMT' . $m[1] . (int) $m[2] . ':' . $m[3];
+    $tz_label = strtoupper(trim((string) ($args['tz_label'] ?? '')));
+    if ($tz_label === '' && $date) {
+        $tz_label = date_i18n('T', strtotime($date . ' ' . $time));
+        // Clean up verbose offsets like "GMT+0000" into a short label.
+        if (preg_match('/^GMT([+-])(\d{2})(\d{2})$/', $tz_label, $m)) {
+            $tz_label = ($m[1] . $m[2] . $m[3]) === '+0000' ? 'UTC' : 'GMT' . $m[1] . (int) $m[2] . ':' . $m[3];
+        }
     }
     return [
         'id' => (string) ($args['id'] ?? ''),
@@ -347,6 +350,7 @@ function tfp_admin_calendar_one_off_meetings($from, $to) {
             'title' => html_entity_decode(get_the_title($p->ID), ENT_QUOTES, 'UTF-8'),
             'date' => $date,
             'time' => (string) (get_post_meta($p->ID, '_time', true) ?: '18:00'),
+            'tz_label' => strtoupper((string) get_post_meta($p->ID, '_timezone', true)),
             'facilitator' => (string) (get_post_meta($p->ID, '_facilitator', true) ?: ($extra['facilitator'] ?? '')),
             'facilitator_avatar' => $extra['facilitator_avatar'] ?? '',
             'tag' => $extra['tag'] ?? '',
@@ -525,9 +529,10 @@ add_action('wp_ajax_tfp_admin_calendar_add_meeting', function () {
     tfp_admin_calendar_ajax_guard();
     $cohort_id = absint($_POST['cohort_id'] ?? 0);
     $date = sanitize_text_field(wp_unslash($_POST['date'] ?? ''));
-    $time = sanitize_text_field(wp_unslash($_POST['time'] ?? '18:00'));
-    $title = sanitize_text_field(wp_unslash($_POST['title'] ?? ''));
-    $meeting_url = esc_url_raw(wp_unslash($_POST['meeting_url'] ?? ''));
+    $raw_time = sanitize_text_field(wp_unslash($_POST['time'] ?? ''));
+    $ampm = strtoupper(sanitize_text_field(wp_unslash($_POST['ampm'] ?? 'PM')));
+    $zone = strtoupper(sanitize_text_field(wp_unslash($_POST['zone'] ?? '')));
+    $meeting_url = sanitize_text_field(wp_unslash($_POST['meeting_url'] ?? ''));
 
     $cohort = function_exists('tfp_cohort_get') ? tfp_cohort_get($cohort_id) : null;
     if (!$cohort) {
@@ -536,28 +541,42 @@ add_action('wp_ajax_tfp_admin_calendar_add_meeting', function () {
     if (!tfp_admin_calendar_valid_date($date)) {
         wp_send_json_error(['message' => __('Please provide a valid meeting date.', 'tfp-dashboard')], 400);
     }
-    if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {
-        wp_send_json_error(['message' => __('Please provide a valid meeting time.', 'tfp-dashboard')], 400);
+    if (!preg_match('/^(\d{1,2}):(\d{2})$/', $raw_time, $m)) {
+        wp_send_json_error(['message' => __('Please provide a valid meeting time (e.g. 7:00).', 'tfp-dashboard')], 400);
     }
-    if ($title === '') {
-        $title = $cohort['name'];
+    $hour = (int) $m[1];
+    $minute = (int) $m[2];
+    if ($hour < 1 || $hour > 12 || $minute > 59 || !in_array($ampm, ['AM', 'PM'], true)) {
+        wp_send_json_error(['message' => __('Please provide a valid meeting time and AM/PM.', 'tfp-dashboard')], 400);
     }
+    if ($ampm === 'PM' && $hour < 12) {
+        $hour += 12;
+    }
+    if ($ampm === 'AM' && $hour === 12) {
+        $hour = 0;
+    }
+    $time = sprintf('%02d:%02d', $hour, $minute);
+    if ($zone !== '' && !preg_match('/^[A-Z]{2,5}$/', $zone)) {
+        wp_send_json_error(['message' => __('Please provide a valid time zone.', 'tfp-dashboard')], 400);
+    }
+
     $post_id = wp_insert_post([
         'post_type' => 'tfp_calendar_meeting',
         'post_status' => 'publish',
-        'post_title' => $title,
+        'post_title' => $cohort['name'],
     ], true);
     if (is_wp_error($post_id)) {
         wp_send_json_error(['message' => __('The meeting could not be saved. Please try again.', 'tfp-dashboard')], 500);
     }
     update_post_meta($post_id, '_date', $date);
     update_post_meta($post_id, '_time', $time);
+    update_post_meta($post_id, '_timezone', $zone);
     update_post_meta($post_id, '_cohort_id', $cohort_id);
     update_post_meta($post_id, '_facilitator', $cohort['facilitator']);
-    if ($meeting_url) {
+    if ($meeting_url !== '') {
         update_post_meta($post_id, '_meeting_url', $meeting_url);
     }
-    wp_send_json_success(['id' => $post_id, 'title' => $title, 'date' => $date, 'time' => $time]);
+    wp_send_json_success(['id' => $post_id, 'title' => $cohort['name'], 'date' => $date, 'time' => $time]);
 });
 
 add_action('wp_ajax_tfp_admin_calendar_delete_meeting', function () {
@@ -955,46 +974,72 @@ function tfp_admin_calendar_render() {
             </div>
         </div>
 
-        <!-- Add Meeting modal -->
+        <!-- Add Cohort Meeting modal -->
         <div class="tfp-caladmin-modal" data-meeting-modal hidden>
             <div class="tfp-caladmin-modal__backdrop" data-close-modal></div>
             <div class="tfp-caladmin-modal__box" role="dialog" aria-modal="true" aria-labelledby="tfp-caladmin-meeting-title">
                 <div class="tfp-caladmin-modal__head">
-                    <h3 id="tfp-caladmin-meeting-title"><?php esc_html_e('Add Meeting', 'tfp-dashboard'); ?></h3>
+                    <h3 id="tfp-caladmin-meeting-title"><?php esc_html_e('Add Cohort Meeting', 'tfp-dashboard'); ?></h3>
                     <button type="button" class="tfp-caladmin-modal__close" data-close-modal aria-label="<?php esc_attr_e('Close', 'tfp-dashboard'); ?>">×</button>
                 </div>
                 <form data-meeting-form>
                     <div class="tfp-caladmin-form-grid">
-                        <label class="tfp-caladmin-field">
+                        <label class="tfp-caladmin-field tfp-caladmin-field--full">
                             <span><?php esc_html_e('Cohort', 'tfp-dashboard'); ?></span>
                             <select name="cohort_id" required>
-                                <option value=""><?php esc_html_e('Select a cohort', 'tfp-dashboard'); ?></option>
+                                <option value=""><?php esc_html_e('[Course Title] — [Semester] — [Day]— [Group Identifier]-(Group Number)', 'tfp-dashboard'); ?></option>
                                 <?php foreach ($cohorts as $cohort) : ?>
                                     <option value="<?php echo esc_attr($cohort['id']); ?>"><?php echo esc_html($cohort['name']); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </label>
-                        <label class="tfp-caladmin-field">
-                            <span><?php esc_html_e('Title (optional)', 'tfp-dashboard'); ?></span>
-                            <input type="text" name="title" placeholder="<?php esc_attr_e('Defaults to cohort name', 'tfp-dashboard'); ?>">
-                        </label>
-                        <label class="tfp-caladmin-field">
-                            <span><?php esc_html_e('Date', 'tfp-dashboard'); ?></span>
-                            <input type="date" name="date" required>
-                        </label>
-                        <label class="tfp-caladmin-field">
-                            <span><?php esc_html_e('Time', 'tfp-dashboard'); ?></span>
-                            <input type="time" name="time" value="18:00" required>
-                        </label>
                         <label class="tfp-caladmin-field tfp-caladmin-field--full">
-                            <span><?php esc_html_e('Meeting link (optional)', 'tfp-dashboard'); ?></span>
-                            <input type="url" name="meeting_url" placeholder="https://...">
+                            <span><?php esc_html_e('Start Date', 'tfp-dashboard'); ?></span>
+                            <span class="tfp-caladmin-input-wrap">
+                                <input type="date" name="date" required>
+                                <span class="tfp-caladmin-input-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg></span>
+                            </span>
+                        </label>
+                        <div class="tfp-caladmin-field tfp-caladmin-field--full tfp-caladmin-field-row">
+                            <label class="tfp-caladmin-field">
+                                <span><?php esc_html_e('Meetings Time', 'tfp-dashboard'); ?></span>
+                                <span class="tfp-caladmin-input-wrap">
+                                    <input type="text" name="time" inputmode="numeric" placeholder="7:00" pattern="^\d{1,2}:\d{2}$" required>
+                                    <span class="tfp-caladmin-input-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                                </span>
+                            </label>
+                            <label class="tfp-caladmin-field">
+                                <span><?php esc_html_e('AM/PM', 'tfp-dashboard'); ?></span>
+                                <select name="ampm">
+                                    <option value="AM"><?php esc_html_e('AM', 'tfp-dashboard'); ?></option>
+                                    <option value="PM"><?php esc_html_e('PM', 'tfp-dashboard'); ?></option>
+                                </select>
+                            </label>
+                            <label class="tfp-caladmin-field">
+                                <span><?php esc_html_e('Zone', 'tfp-dashboard'); ?></span>
+                                <select name="zone">
+                                    <option value="PST">PST</option>
+                                    <option value="MST">MST</option>
+                                    <option value="CST">CST</option>
+                                    <option value="EST">EST</option>
+                                    <option value="GMT">GMT</option>
+                                    <option value="UTC">UTC</option>
+                                </select>
+                            </label>
+                        </div>
+                        <label class="tfp-caladmin-field tfp-caladmin-field--full">
+                            <span><?php esc_html_e('Discord Meeting Room', 'tfp-dashboard'); ?></span>
+                            <input type="text" name="meeting_url" placeholder="<?php esc_attr_e('Create the room in Discord first, then paste the name or link here.', 'tfp-dashboard'); ?>">
                         </label>
                     </div>
                     <div class="tfp-caladmin-modal__actions">
-                        <button type="button" class="tfp-caladmin-btn" data-close-modal><?php esc_html_e('Cancel', 'tfp-dashboard'); ?></button>
+                        <button type="button" class="tfp-caladmin-btn" data-close-modal>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+                            <?php esc_html_e('Cancel', 'tfp-dashboard'); ?>
+                        </button>
                         <button type="submit" class="tfp-caladmin-btn tfp-caladmin-btn--primary">
-                            <img class="tfp-caladmin-btn__icon" src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/white-plus.png'); ?>" alt="" aria-hidden="true"> <?php esc_html_e('Add Meeting', 'tfp-dashboard'); ?>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+                            <?php esc_html_e('Save Meetings', 'tfp-dashboard'); ?>
                         </button>
                     </div>
                     <div class="tfp-caladmin-form-status" data-form-status aria-live="polite"></div>

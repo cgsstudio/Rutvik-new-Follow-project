@@ -318,9 +318,10 @@ document.addEventListener('DOMContentLoaded', function () {
     handleForm(document.querySelector('[data-meeting-form]'), 'tfp_admin_calendar_add_meeting', function (fd) {
         return {
             cohort_id: (fd.get('cohort_id') || '').toString().trim(),
-            title: (fd.get('title') || '').toString().trim(),
             date: (fd.get('date') || '').toString().trim(),
-            time: (fd.get('time') || '18:00').toString().trim(),
+            time: (fd.get('time') || '').toString().trim(),
+            ampm: (fd.get('ampm') || 'PM').toString().trim(),
+            zone: (fd.get('zone') || '').toString().trim(),
             meeting_url: (fd.get('meeting_url') || '').toString().trim()
         };
     });
