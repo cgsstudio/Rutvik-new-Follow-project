@@ -697,6 +697,28 @@ button.tfp-caladmin-day-card__close {
     color: inherit;
 }
 
+/* "No meetings scheduled" card (day popup empty state) */
+
+.tfp-caladmin-none-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 18px;
+    border: 1px solid rgba(0, 0, 0, .06);
+    border-radius: 12px;
+    background: #ffffff !important;
+    text-align: center;
+}
+
+.tfp-caladmin-none-card__text {
+    margin: 0;
+    color: #151411 !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
+    font-size: 14px;
+    font-weight: 700;
+}
+
 /* -------------------------------------------------------------------------
    Tables (Off Days tab / Schedule Overview tab)
    ------------------------------------------------------------------------- */

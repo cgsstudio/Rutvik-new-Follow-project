@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
         card.appendChild(head);
 
         var meetings = payload.meetings || [];
-        card.appendChild(el('p', 'tfp-caladmin-day-card__count', meetings.length === 1 ? '1 meeting' : meetings.length + ' meetings'));
+        card.appendChild(el('p', 'tfp-caladmin-day-card__count', meetings.length === 0 ? 'No events' : (meetings.length === 1 ? '1 meeting' : meetings.length + ' meetings')));
 
         if (payload.off_day) {
             var offWrap = el('div', 'tfp-caladmin-day-card__offday');
@@ -135,7 +135,20 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             card.appendChild(list);
         } else {
-            card.appendChild(el('p', 'tfp-caladmin-day-card__empty', 'No meetings scheduled for this day.'));
+            var noneCard = el('div', 'tfp-caladmin-none-card');
+            noneCard.appendChild(el('p', 'tfp-caladmin-none-card__text', 'No meetings scheduled.'));
+            var scheduleBtn = el('button', 'tfp-caladmin-btn tfp-caladmin-btn--primary');
+            scheduleBtn.type = 'button';
+            scheduleBtn.setAttribute('data-open-meeting-modal', '');
+            scheduleBtn.setAttribute('data-prefill-date', payload.date || '');
+            var plusIcon = el('img', 'tfp-caladmin-btn__icon');
+            plusIcon.src = 'https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/white-plus.png';
+            plusIcon.alt = '';
+            plusIcon.setAttribute('aria-hidden', 'true');
+            scheduleBtn.appendChild(plusIcon);
+            scheduleBtn.appendChild(document.createTextNode(' Schedule a Meeting'));
+            noneCard.appendChild(scheduleBtn);
+            card.appendChild(noneCard);
         }
 
         dayPanel.appendChild(card);
@@ -227,16 +240,23 @@ document.addEventListener('DOMContentLoaded', function () {
     var offDayModal = document.querySelector('[data-offday-modal]');
     var meetingModal = document.querySelector('[data-meeting-modal]');
 
-    document.querySelectorAll('[data-open-offday-modal]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
+    // Delegated so dynamically rendered buttons (e.g. "Schedule a Meeting"
+    // inside the day popup) open the modals too, with the date prefilled.
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('[data-open-offday-modal]')) {
             openModal(offDayModal);
-        });
-    });
-
-    document.querySelectorAll('[data-open-meeting-modal]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
+            return;
+        }
+        var meetingTrigger = event.target.closest('[data-open-meeting-modal]');
+        if (meetingTrigger) {
+            var prefill = meetingTrigger.getAttribute('data-prefill-date');
+            var form = meetingModal ? meetingModal.querySelector('form') : null;
+            if (prefill && form) {
+                var dateField = form.querySelector('[name="date"]');
+                if (dateField) dateField.value = prefill;
+            }
             openModal(meetingModal);
-        });
+        }
     });
 
     document.addEventListener('click', function (event) {

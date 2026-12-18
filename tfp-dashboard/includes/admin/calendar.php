@@ -595,7 +595,7 @@ function tfp_admin_calendar_render_day_panel($payload) {
             <h4 class="tfp-caladmin-day-card__date"><?php echo esc_html($payload['date_label']); ?></h4>
             <button type="button" class="tfp-caladmin-day-card__close" data-close-day aria-label="<?php esc_attr_e('Close day details', 'tfp-dashboard'); ?>">×</button>
         </div>
-        <p class="tfp-caladmin-day-card__count"><?php echo esc_html(sprintf(_n('%d meeting', '%d meetings', $meeting_count, 'tfp-dashboard'), $meeting_count)); ?></p>
+        <p class="tfp-caladmin-day-card__count"><?php echo $meeting_count > 0 ? esc_html(sprintf(_n('%d meeting', '%d meetings', $meeting_count, 'tfp-dashboard'), $meeting_count)) : esc_html__('No events', 'tfp-dashboard'); ?></p>
         <?php if (!empty($payload['off_day'])) : ?>
             <div class="tfp-caladmin-day-card__offday">
                 <span class="tfp-caladmin-pill tfp-caladmin-pill--off"><?php echo esc_html($payload['off_day']['name']); ?></span>
@@ -637,7 +637,12 @@ function tfp_admin_calendar_render_day_panel($payload) {
                 <?php endforeach; ?>
             </div>
         <?php else : ?>
-            <p class="tfp-caladmin-day-card__empty"><?php esc_html_e('No meetings scheduled for this day.', 'tfp-dashboard'); ?></p>
+            <div class="tfp-caladmin-none-card">
+                <p class="tfp-caladmin-none-card__text"><?php esc_html_e('No meetings scheduled.', 'tfp-dashboard'); ?></p>
+                <button type="button" class="tfp-caladmin-btn tfp-caladmin-btn--primary" data-open-meeting-modal data-prefill-date="<?php echo esc_attr($payload['date']); ?>">
+                    <img class="tfp-caladmin-btn__icon" src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/white-plus.png'); ?>" alt="" aria-hidden="true"> <?php esc_html_e('Schedule a Meeting', 'tfp-dashboard'); ?>
+                </button>
+            </div>
         <?php endif; ?>
     </div>
     <?php
