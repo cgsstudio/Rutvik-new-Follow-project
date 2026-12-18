@@ -40,6 +40,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderEmptyPanel() {
         if (!dayPanel) return;
         dayPanel.innerHTML = '';
+        dayPanel.appendChild(el('h3', '', 'Select a day'));
+        dayPanel.appendChild(el('p', 'tfp-caladmin-side-desc', 'Click any date to see details'));
         var box = el('div', 'tfp-caladmin-day-empty');
         var icon = el('div', 'tfp-caladmin-day-empty__icon');
         icon.innerHTML = '<svg width="34" height="34" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="14" rx="2"/><path d="M6 2v4"/><path d="M14 2v4"/><path d="M2.5 8.5h15"/><circle cx="7" cy="12" r=".7"/><circle cx="10" cy="12" r=".7"/><circle cx="13" cy="12" r=".7"/><circle cx="7" cy="15" r=".7"/><circle cx="10" cy="15" r=".7"/></svg>';
@@ -53,7 +55,18 @@ document.addEventListener('DOMContentLoaded', function () {
         dayPanel.innerHTML = '';
 
         var card = el('div', 'tfp-caladmin-day-card');
-        card.appendChild(el('div', 'tfp-caladmin-day-card__date', payload.date_label || payload.date));
+
+        var head = el('div', 'tfp-caladmin-day-card__head');
+        head.appendChild(el('h4', 'tfp-caladmin-day-card__date', payload.date_label || payload.date));
+        var closeBtn = el('button', 'tfp-caladmin-day-card__close', '×');
+        closeBtn.type = 'button';
+        closeBtn.setAttribute('data-close-day', '');
+        closeBtn.setAttribute('aria-label', 'Close day details');
+        head.appendChild(closeBtn);
+        card.appendChild(head);
+
+        var meetings = payload.meetings || [];
+        card.appendChild(el('p', 'tfp-caladmin-day-card__count', meetings.length === 1 ? '1 meeting' : meetings.length + ' meetings'));
 
         if (payload.off_day) {
             var offWrap = el('div', 'tfp-caladmin-day-card__offday');
@@ -62,40 +75,54 @@ document.addEventListener('DOMContentLoaded', function () {
             card.appendChild(offWrap);
         }
 
-        var meetings = payload.meetings || [];
         if (meetings.length) {
-            var list = el('ul', 'tfp-caladmin-day-meetings');
+            var list = el('div', 'tfp-caladmin-meeting-list');
             meetings.forEach(function (meeting) {
-                var li = el('li');
+                var article = el('article', 'tfp-caladmin-meeting-card');
+                article.appendChild(el('h5', 'tfp-caladmin-meeting-card__title', meeting.title || meeting.cohort || 'Meeting'));
 
-                var row = el('div', 'tfp-caladmin-day-meetings__row');
-                row.appendChild(el('strong', '', meeting.title || meeting.cohort || 'Meeting'));
-                row.appendChild(el('span', '', meeting.start_label || meeting.time || ''));
-                li.appendChild(row);
+                var meta = el('div', 'tfp-caladmin-meeting-card__meta');
+                if (meeting.facilitator_avatar) {
+                    var avatar = el('img', 'tfp-caladmin-meeting-card__avatar');
+                    avatar.src = meeting.facilitator_avatar;
+                    avatar.alt = '';
+                    meta.appendChild(avatar);
+                } else {
+                    var initial = (meeting.facilitator || meeting.title || '?').toString().trim().charAt(0).toUpperCase();
+                    meta.appendChild(el('span', 'tfp-caladmin-meeting-card__avatar tfp-caladmin-meeting-card__avatar--initials', initial));
+                }
+                meta.appendChild(el('span', 'tfp-caladmin-meeting-card__facil', meeting.facilitator || 'Facilitator TBA'));
+                meta.appendChild(el('span', 'tfp-caladmin-meeting-card__time', ((meeting.start_label || meeting.time || '') + ' ' + (meeting.tz_label || '')).trim()));
+                article.appendChild(meta);
 
-                if (meeting.facilitator) {
-                    li.appendChild(el('small', '', meeting.facilitator));
+                if (meeting.tag) {
+                    article.appendChild(el('span', 'tfp-caladmin-meeting-card__tag', meeting.tag));
                 }
 
-                var meta = el('div', 'tfp-caladmin-day-meetings__meta');
+                var actions = el('div', 'tfp-caladmin-meeting-card__actions');
+                if (meeting.cohort_url) {
+                    var cta = el('a', 'tfp-caladmin-meeting-card__cta');
+                    cta.href = meeting.cohort_url;
+                    cta.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+                    cta.appendChild(document.createTextNode('View Cohort'));
+                    actions.appendChild(cta);
+                }
                 if (meeting.meeting_url) {
-                    var link = el('a', '', 'Join meeting');
-                    link.href = meeting.meeting_url;
-                    link.target = '_blank';
-                    link.rel = 'noopener';
-                    meta.appendChild(link);
+                    var join = el('a', 'tfp-caladmin-link-btn', 'Join meeting');
+                    join.href = meeting.meeting_url;
+                    join.target = '_blank';
+                    join.rel = 'noopener';
+                    actions.appendChild(join);
                 }
                 if (meeting.type === 'one_off') {
                     var del = el('button', 'tfp-caladmin-link-btn is-danger', 'Delete');
                     del.type = 'button';
                     del.setAttribute('data-delete-meeting', String(meeting.id || '').replace(/^m-/, ''));
-                    meta.appendChild(del);
-                } else {
-                    meta.appendChild(el('em', '', 'Recurring weekly'));
+                    actions.appendChild(del);
                 }
-                li.appendChild(meta);
+                article.appendChild(actions);
 
-                list.appendChild(li);
+                list.appendChild(article);
             });
             card.appendChild(list);
         } else {
@@ -134,6 +161,16 @@ document.addEventListener('DOMContentLoaded', function () {
         var trigger = event.target.closest('[data-caladmin-date]');
         if (trigger && !trigger.classList.contains('is-inactive')) {
             selectDate(trigger.getAttribute('data-caladmin-date'));
+        }
+    });
+
+    // Close the day detail popup and restore the empty "Select a day" state.
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('[data-close-day]')) {
+            document.querySelectorAll('.tfp-caladmin-day.is-selected').forEach(function (node) {
+                node.classList.remove('is-selected');
+            });
+            renderEmptyPanel();
         }
     });
 

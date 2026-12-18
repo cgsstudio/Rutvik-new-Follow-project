@@ -115,6 +115,15 @@ function tfp_admin_calendar_cohorts() {
     foreach (get_posts(['post_type' => 'tfp_cohort', 'post_status' => 'publish', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC']) as $post) {
         $start_raw = (string) get_post_meta($post->ID, '_start_date', true);
         $start_ts = $start_raw ? strtotime($start_raw) : 0;
+        $course_id = (int) get_post_meta($post->ID, '_related_course', true);
+        $fac_user = function_exists('tfp_cohort_get_facilitator_user_id') ? (int) tfp_cohort_get_facilitator_user_id($post->ID) : 0;
+        $tag = '';
+        if ($course_id && taxonomy_exists('ld_course_category')) {
+            $terms = wp_get_post_terms($course_id, 'ld_course_category', ['number' => 1]);
+            if (!is_wp_error($terms) && !empty($terms)) {
+                $tag = $terms[0]->name;
+            }
+        }
         $cohorts[] = [
             'id' => $post->ID,
             'name' => html_entity_decode(get_the_title($post->ID), ENT_QUOTES, 'UTF-8'),
@@ -122,6 +131,10 @@ function tfp_admin_calendar_cohorts() {
             'start_label' => $start_ts ? date_i18n(get_option('date_format'), $start_ts) : '',
             'schedule' => (string) get_post_meta($post->ID, '_schedule_text', true),
             'facilitator' => (string) get_post_meta($post->ID, '_facilitator', true),
+            'facilitator_user_id' => $fac_user,
+            'facilitator_avatar' => $fac_user ? (string) get_avatar_url($fac_user, ['size' => 64]) : '',
+            'tag' => $tag,
+            'cohort_url' => function_exists('tfp_admin_cohort_detail_url') ? (string) tfp_admin_cohort_detail_url($post->ID) : '',
             'meeting_url' => (string) get_post_meta($post->ID, '_meeting_url', true),
         ];
     }
@@ -232,8 +245,12 @@ function tfp_admin_calendar_meeting_row($args) {
         'date' => $date,
         'time' => $time,
         'start_label' => $date ? date_i18n(get_option('time_format'), strtotime($date . ' ' . $time)) : $time,
+        'tz_label' => $date ? date_i18n('T', strtotime($date . ' ' . $time)) : '',
         'schedule' => (string) ($args['schedule'] ?? ''),
         'facilitator' => (string) ($args['facilitator'] ?? ''),
+        'facilitator_avatar' => (string) ($args['facilitator_avatar'] ?? ''),
+        'tag' => (string) ($args['tag'] ?? ''),
+        'cohort_url' => (string) ($args['cohort_url'] ?? ''),
         'meeting_url' => (string) ($args['meeting_url'] ?? ''),
     ];
 }
@@ -278,6 +295,9 @@ function tfp_admin_calendar_recurring_for_cohort($cohort, $first, $last) {
             'time' => $schedule['time'],
             'schedule' => $cohort['schedule'],
             'facilitator' => $cohort['facilitator'],
+            'facilitator_avatar' => $cohort['facilitator_avatar'] ?? '',
+            'tag' => $cohort['tag'] ?? '',
+            'cohort_url' => $cohort['cohort_url'] ?? '',
             'meeting_url' => $cohort['meeting_url'],
         ]);
         $cursor = $cursor->modify('+1 week');
@@ -302,23 +322,30 @@ function tfp_admin_calendar_one_off_meetings($from, $to) {
         'meta_key' => '_date',
     ]);
     $rows = [];
+    $cohort_map = [];
+    foreach (tfp_admin_calendar_cohorts() as $c) {
+        $cohort_map[$c['id']] = $c;
+    }
     foreach ($posts as $p) {
         $date = (string) get_post_meta($p->ID, '_date', true);
         if (!$date) {
             continue;
         }
         $cohort_id = (int) get_post_meta($p->ID, '_cohort_id', true);
-        $cohort_name = $cohort_id && function_exists('tfp_cohort_get') ? (($c = tfp_cohort_get($cohort_id)) ? $c['name'] : '') : '';
+        $extra = $cohort_map[$cohort_id] ?? null;
         $rows[] = tfp_admin_calendar_meeting_row([
             'id' => 'm-' . $p->ID,
             'type' => 'one_off',
             'post_id' => $p->ID,
             'cohort_id' => $cohort_id,
-            'cohort' => $cohort_name,
+            'cohort' => $extra['name'] ?? '',
             'title' => html_entity_decode(get_the_title($p->ID), ENT_QUOTES, 'UTF-8'),
             'date' => $date,
             'time' => (string) (get_post_meta($p->ID, '_time', true) ?: '18:00'),
-            'facilitator' => (string) get_post_meta($p->ID, '_facilitator', true),
+            'facilitator' => (string) (get_post_meta($p->ID, '_facilitator', true) ?: ($extra['facilitator'] ?? '')),
+            'facilitator_avatar' => $extra['facilitator_avatar'] ?? '',
+            'tag' => $extra['tag'] ?? '',
+            'cohort_url' => $extra['cohort_url'] ?? '',
             'meeting_url' => (string) get_post_meta($p->ID, '_meeting_url', true),
         ]);
     }
@@ -543,10 +570,12 @@ add_action('wp_ajax_tfp_admin_calendar_delete_meeting', function () {
  * Render
  * ------------------------------------------------------------------------- */
 
-/** Sidebar "Select a day" panel content. */
+/** Sidebar "Select a day" panel content (empty state or day detail popup). */
 function tfp_admin_calendar_render_day_panel($payload) {
     if (!$payload) {
         ?>
+        <h3><?php esc_html_e('Select a day', 'tfp-dashboard'); ?></h3>
+        <p class="tfp-caladmin-side-desc"><?php esc_html_e('Click any date to see details', 'tfp-dashboard'); ?></p>
         <div class="tfp-caladmin-day-empty">
             <div class="tfp-caladmin-day-empty__icon" aria-hidden="true">
                 <svg width="34" height="34" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="14" rx="2"/><path d="M6 2v4"/><path d="M14 2v4"/><path d="M2.5 8.5h15"/><circle cx="7" cy="12" r=".7"/><circle cx="10" cy="12" r=".7"/><circle cx="13" cy="12" r=".7"/><circle cx="7" cy="15" r=".7"/><circle cx="10" cy="15" r=".7"/></svg>
@@ -556,9 +585,14 @@ function tfp_admin_calendar_render_day_panel($payload) {
         <?php
         return;
     }
+    $meeting_count = count($payload['meetings']);
     ?>
     <div class="tfp-caladmin-day-card">
-        <div class="tfp-caladmin-day-card__date"><?php echo esc_html($payload['date_label']); ?></div>
+        <div class="tfp-caladmin-day-card__head">
+            <h4 class="tfp-caladmin-day-card__date"><?php echo esc_html($payload['date_label']); ?></h4>
+            <button type="button" class="tfp-caladmin-day-card__close" data-close-day aria-label="<?php esc_attr_e('Close day details', 'tfp-dashboard'); ?>">×</button>
+        </div>
+        <p class="tfp-caladmin-day-card__count"><?php echo esc_html(sprintf(_n('%d meeting', '%d meetings', $meeting_count, 'tfp-dashboard'), $meeting_count)); ?></p>
         <?php if (!empty($payload['off_day'])) : ?>
             <div class="tfp-caladmin-day-card__offday">
                 <span class="tfp-caladmin-pill tfp-caladmin-pill--off"><?php echo esc_html($payload['off_day']['name']); ?></span>
@@ -566,29 +600,39 @@ function tfp_admin_calendar_render_day_panel($payload) {
             </div>
         <?php endif; ?>
         <?php if (!empty($payload['meetings'])) : ?>
-            <ul class="tfp-caladmin-day-meetings">
+            <div class="tfp-caladmin-meeting-list">
                 <?php foreach ($payload['meetings'] as $meeting) : ?>
-                    <li>
-                        <div class="tfp-caladmin-day-meetings__row">
-                            <strong><?php echo esc_html($meeting['title']); ?></strong>
-                            <span><?php echo esc_html($meeting['start_label']); ?></span>
+                    <article class="tfp-caladmin-meeting-card">
+                        <h5 class="tfp-caladmin-meeting-card__title"><?php echo esc_html($meeting['title']); ?></h5>
+                        <div class="tfp-caladmin-meeting-card__meta">
+                            <?php if (!empty($meeting['facilitator_avatar'])) : ?>
+                                <img class="tfp-caladmin-meeting-card__avatar" src="<?php echo esc_url($meeting['facilitator_avatar']); ?>" alt="">
+                            <?php else : ?>
+                                <span class="tfp-caladmin-meeting-card__avatar tfp-caladmin-meeting-card__avatar--initials" aria-hidden="true"><?php echo esc_html(function_exists('mb_substr') ? mb_substr((string) ($meeting['facilitator'] ?: ($meeting['title'] ?? '')), 0, 1) : substr((string) ($meeting['facilitator'] ?: ($meeting['title'] ?? '')), 0, 1)); ?></span>
+                            <?php endif; ?>
+                            <span class="tfp-caladmin-meeting-card__facil"><?php echo esc_html($meeting['facilitator'] ?: __('Facilitator TBA', 'tfp-dashboard')); ?></span>
+                            <span class="tfp-caladmin-meeting-card__time"><?php echo esc_html(trim($meeting['start_label'] . ' ' . ($meeting['tz_label'] ?? ''))); ?></span>
                         </div>
-                        <?php if (!empty($meeting['facilitator'])) : ?>
-                            <small><?php echo esc_html($meeting['facilitator']); ?></small>
+                        <?php if (!empty($meeting['tag'])) : ?>
+                            <span class="tfp-caladmin-meeting-card__tag"><?php echo esc_html($meeting['tag']); ?></span>
                         <?php endif; ?>
-                        <div class="tfp-caladmin-day-meetings__meta">
+                        <div class="tfp-caladmin-meeting-card__actions">
+                            <?php if (!empty($meeting['cohort_url'])) : ?>
+                                <a class="tfp-caladmin-meeting-card__cta" href="<?php echo esc_url($meeting['cohort_url']); ?>">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <?php esc_html_e('View Cohort', 'tfp-dashboard'); ?>
+                                </a>
+                            <?php endif; ?>
                             <?php if (!empty($meeting['meeting_url'])) : ?>
-                                <a href="<?php echo esc_url($meeting['meeting_url']); ?>" target="_blank" rel="noopener"><?php esc_html_e('Join meeting', 'tfp-dashboard'); ?></a>
+                                <a class="tfp-caladmin-link-btn" href="<?php echo esc_url($meeting['meeting_url']); ?>" target="_blank" rel="noopener"><?php esc_html_e('Join meeting', 'tfp-dashboard'); ?></a>
                             <?php endif; ?>
                             <?php if (($meeting['type'] ?? '') === 'one_off') : ?>
                                 <button type="button" class="tfp-caladmin-link-btn is-danger" data-delete-meeting="<?php echo esc_attr(preg_replace('/^m-/', '', $meeting['id'])); ?>"><?php esc_html_e('Delete', 'tfp-dashboard'); ?></button>
-                            <?php else : ?>
-                                <em><?php esc_html_e('Recurring weekly', 'tfp-dashboard'); ?></em>
                             <?php endif; ?>
                         </div>
-                    </li>
+                    </article>
                 <?php endforeach; ?>
-            </ul>
+            </div>
         <?php else : ?>
             <p class="tfp-caladmin-day-card__empty"><?php esc_html_e('No meetings scheduled for this day.', 'tfp-dashboard'); ?></p>
         <?php endif; ?>
@@ -834,12 +878,8 @@ function tfp_admin_calendar_render() {
                         </div>
 
                         <aside class="tfp-caladmin-sidebar">
-                            <section class="tfp-caladmin-side-section">
-                                <h3><?php esc_html_e('Select a day', 'tfp-dashboard'); ?></h3>
-                                <p class="tfp-caladmin-side-desc"><?php esc_html_e('Click any date to see details', 'tfp-dashboard'); ?></p>
-                                <div data-caladmin-day-panel>
-                                    <?php tfp_admin_calendar_render_day_panel($day_payload); ?>
-                                </div>
+                            <section class="tfp-caladmin-side-section" data-caladmin-day-panel>
+                                <?php tfp_admin_calendar_render_day_panel($day_payload); ?>
                             </section>
                             <section class="tfp-caladmin-side-section">
                                 <h3><?php esc_html_e('Upcoming Off Days', 'tfp-dashboard'); ?></h3>

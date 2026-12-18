@@ -442,7 +442,7 @@ div.tfp-caladmin-side-row--empty {
     cursor: default;
 }
 
-/* Select-a-day panel */
+/* Select-a-day panel + day detail popup */
 
 .tfp-caladmin-day-empty {
     display: flex;
@@ -473,25 +473,67 @@ div.tfp-caladmin-side-row--empty {
 }
 
 .tfp-caladmin-day-card {
-    padding: 14px;
-    border: 1px solid rgba(0, 0, 0, .06);
-    border-radius: 10px;
-    background: #ffffff !important;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tfp-caladmin-day-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .tfp-caladmin-day-card__date {
-    margin-bottom: 10px;
+    margin: 0;
     color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 14px;
-    font-weight: 750;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.tfp-caladmin-day-card__close,
+button.tfp-caladmin-day-card__close {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 26px !important;
+    height: 26px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    color: #151411 !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 21px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: background-color .15s ease;
+}
+
+.tfp-caladmin-day-card__close:hover {
+    background: rgba(0, 0, 0, .07) !important;
+    color: #151411 !important;
+}
+
+.tfp-caladmin-day-card__count {
+    margin: 0 0 4px;
+    color: #4b4b4b !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
+    font-size: 13px;
+    font-weight: 500;
 }
 
 .tfp-caladmin-day-card__offday {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 10px;
 }
 
 .tfp-caladmin-day-card__offday .tfp-caladmin-pill {
@@ -506,36 +548,64 @@ div.tfp-caladmin-side-row--empty {
 }
 
 .tfp-caladmin-day-card__empty {
-    margin: 0;
+    margin: 4px 0 0;
     color: #6b6b6b !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 12.5px;
 }
 
-.tfp-caladmin-day-meetings {
+/* Meeting cards (day detail popup) */
+
+.tfp-caladmin-meeting-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.tfp-caladmin-day-meetings li {
-    padding: 10px 11px;
-    border: 1px solid #e9e9e9 !important;
-    border-radius: 8px !important;
-    background: #fafafa !important;
-}
-
-.tfp-caladmin-day-meetings__row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
     gap: 10px;
 }
 
-.tfp-caladmin-day-meetings__row strong {
+.tfp-caladmin-meeting-card {
+    padding: 14px 16px;
+    border: 0 !important;
+    border-left: 4px solid var(--tfp-dash-teal, #00666e) !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .06) !important;
+}
+
+.tfp-caladmin-meeting-card__title {
+    margin: 0 0 10px;
+    color: #151411 !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.tfp-caladmin-meeting-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tfp-caladmin-meeting-card__avatar {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    object-fit: cover;
+    background: #d9d9d9 !important;
+    color: #ffffff !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+}
+
+.tfp-caladmin-meeting-card__facil {
     color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 12.5px;
@@ -545,43 +615,67 @@ div.tfp-caladmin-side-row--empty {
     white-space: nowrap;
 }
 
-.tfp-caladmin-day-meetings__row span {
-    flex: 0 0 auto;
-    color: var(--tfp-dash-teal, #00666e) !important;
-    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 11.5px;
-    font-weight: 650;
-}
-
-.tfp-caladmin-day-meetings li small {
-    display: block;
-    margin-top: 2px;
+.tfp-caladmin-meeting-card__time {
+    margin-left: auto;
     color: #6b6b6b !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 11px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
-.tfp-caladmin-day-meetings__meta {
+.tfp-caladmin-meeting-card__tag {
+    display: inline-block !important;
+    width: auto !important;
+    margin: 10px 0 0 !important;
+    padding: 3px 9px !important;
+    border: 1px solid #cfe7df !important;
+    border-radius: 6px !important;
+    background: #e2f1ea !important;
+    color: var(--tfp-dash-teal, #00666e) !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 11px !important;
+    font-weight: 650 !important;
+    line-height: 1.35 !important;
+}
+
+.tfp-caladmin-meeting-card__actions {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-top: 6px;
+    margin-top: 12px;
 }
 
-.tfp-caladmin-day-meetings__meta a {
-    color: var(--tfp-dash-teal, #00666e) !important;
-    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 11.5px;
-    font-weight: 700;
-    text-decoration: underline !important;
-    text-underline-offset: 2px;
+.tfp-caladmin-meeting-card__cta {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 38px;
+    padding: 0 15px !important;
+    border: 1px solid var(--tfp-dash-teal, #00666e) !important;
+    border-radius: 8px !important;
+    background: var(--tfp-dash-teal, #00666e) !important;
+    color: #ffffff !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 13px !important;
+    font-weight: 650 !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
 }
 
-.tfp-caladmin-day-meetings__meta em {
-    color: #8a8a8a !important;
-    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 11px;
-    font-style: normal;
+.tfp-caladmin-meeting-card__cta:hover {
+    border-color: var(--tfp-dash-teal-dark, #00505a) !important;
+    background: var(--tfp-dash-teal-dark, #00505a) !important;
+    color: #ffffff !important;
+}
+
+.tfp-caladmin-meeting-card__cta svg {
+    flex: 0 0 auto;
+    color: inherit;
 }
 
 /* -------------------------------------------------------------------------
