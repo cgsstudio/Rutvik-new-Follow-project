@@ -988,7 +988,9 @@ function tfp_admin_calendar_render() {
                     </div>
                     <div class="tfp-caladmin-modal__actions">
                         <button type="button" class="tfp-caladmin-btn" data-close-modal><?php esc_html_e('Cancel', 'tfp-dashboard'); ?></button>
-                        <button type="submit" class="tfp-caladmin-btn tfp-caladmin-btn--primary"><?php esc_html_e('Add Meeting', 'tfp-dashboard'); ?></button>
+                        <button type="submit" class="tfp-caladmin-btn tfp-caladmin-btn--primary">
+                            <img class="tfp-caladmin-btn__icon" src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/white-plus.png'); ?>" alt="" aria-hidden="true"> <?php esc_html_e('Add Meeting', 'tfp-dashboard'); ?>
+                        </button>
                     </div>
                     <div class="tfp-caladmin-form-status" data-form-status aria-live="polite"></div>
                 </form>
