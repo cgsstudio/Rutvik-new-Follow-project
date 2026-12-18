@@ -1,86 +1,99 @@
 /* =========================================================================
    TFP Admin Dashboard — Calendar page (Month View · Off Days · Overview)
-   Global design tokens from core.css (Eudoxus Sans, teal #00666E, maroon).
+   Scoped under body.tfp-admin-calendar-view with !important on visual
+   properties so global theme button/link styles cannot bleed in
+   (same convention as admin-payments.css / admin-add-user-modal.css).
    ========================================================================= */
 
-.tfp-admin-calendar-app .tfp-caladmin-header {
+body.tfp-admin-calendar-view .tfp-caladmin-header {
     gap: 24px;
 }
 
-.tfp-caladmin-header-actions {
+body.tfp-admin-calendar-view .tfp-caladmin-header-actions {
     display: flex;
     align-items: center;
     gap: 12px;
     flex: 0 0 auto;
 }
 
-.tfp-caladmin-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 42px;
-    padding: 0 18px;
-    border: 1px solid #d6d6d6;
-    border-radius: 8px;
-    background: #fff;
-    color: var(--tfp-dash-text, #151411);
-    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1;
+body.tfp-admin-calendar-view .tfp-caladmin-btn,
+body.tfp-admin-calendar-view button.tfp-caladmin-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+    padding: 0 18px !important;
+    border: 1px solid #d6d6d6 !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    color: #151411 !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    appearance: none;
+    -webkit-appearance: none;
     cursor: pointer;
     transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
 
-.tfp-caladmin-btn:hover {
-    background: #f4f4f4;
-    border-color: #c2c2c2;
+body.tfp-admin-calendar-view .tfp-caladmin-btn:hover {
+    background: #f4f4f4 !important;
+    border-color: #c2c2c2 !important;
+    color: #151411 !important;
 }
 
-.tfp-caladmin-btn span {
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1;
+body.tfp-admin-calendar-view .tfp-caladmin-btn span {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    color: inherit !important;
 }
 
-.tfp-caladmin-btn--primary {
-    border-color: var(--tfp-dash-teal, #00666e);
-    background: var(--tfp-dash-teal, #00666e);
-    color: #fff;
+body.tfp-admin-calendar-view .tfp-caladmin-btn--primary,
+body.tfp-admin-calendar-view button.tfp-caladmin-btn--primary {
+    border-color: var(--tfp-dash-teal, #00666e) !important;
+    background: var(--tfp-dash-teal, #00666e) !important;
+    color: #ffffff !important;
 }
 
-.tfp-caladmin-btn--primary:hover {
-    border-color: var(--tfp-dash-teal-dark, #00505a);
-    background: var(--tfp-dash-teal-dark, #00505a);
+body.tfp-admin-calendar-view .tfp-caladmin-btn--primary:hover {
+    border-color: var(--tfp-dash-teal-dark, #00505a) !important;
+    background: var(--tfp-dash-teal-dark, #00505a) !important;
+    color: #ffffff !important;
 }
 
-.tfp-caladmin-link-btn {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--tfp-dash-teal, #00666e);
-    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 12px;
-    font-weight: 700;
+body.tfp-admin-calendar-view .tfp-caladmin-link-btn,
+body.tfp-admin-calendar-view button.tfp-caladmin-link-btn {
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    color: var(--tfp-dash-teal, #00666e) !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
     cursor: pointer;
-    text-decoration: underline;
+    text-decoration: underline !important;
     text-underline-offset: 2px;
 }
 
-.tfp-caladmin-link-btn.is-danger {
-    color: var(--tfp-dash-status-danger, #af1e2d);
+body.tfp-admin-calendar-view .tfp-caladmin-link-btn.is-danger {
+    color: var(--tfp-dash-status-danger, #af1e2d) !important;
 }
 
 /* -------------------------------------------------------------------------
    Tabs
    ------------------------------------------------------------------------- */
 
-.tfp-caladmin-content {
+body.tfp-admin-calendar-view .tfp-caladmin-content {
     padding: 0 var(--tfp-layout-page-gutter) var(--tfp-layout-content-bottom);
 }
 
-.tfp-caladmin-tabs {
+body.tfp-admin-calendar-view .tfp-caladmin-tabs {
     display: flex;
     align-items: center;
     gap: 34px;
@@ -88,26 +101,29 @@
     border-bottom: 1px solid #e7e7e7;
 }
 
-.tfp-caladmin-tabs a {
+body.tfp-admin-calendar-view .tfp-caladmin-tabs a {
     position: relative;
     padding: 16px 2px 13px;
-    color: #8d8d8d;
-    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: none;
+    border: 0 !important;
+    background: transparent !important;
+    color: #8d8d8d !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
     transition: color .15s ease;
 }
 
-.tfp-caladmin-tabs a:hover {
-    color: var(--tfp-dash-text, #151411);
+body.tfp-admin-calendar-view .tfp-caladmin-tabs a:hover {
+    color: #151411 !important;
 }
 
-.tfp-caladmin-tabs a.is-active {
-    color: var(--tfp-dash-text, #151411);
+body.tfp-admin-calendar-view .tfp-caladmin-tabs a.is-active {
+    color: #151411 !important;
+    font-weight: 700 !important;
 }
 
-.tfp-caladmin-tabs a.is-active::after {
+body.tfp-admin-calendar-view .tfp-caladmin-tabs a.is-active::after {
     content: "";
     position: absolute;
     left: 0;
@@ -122,14 +138,14 @@
    Month View layout
    ------------------------------------------------------------------------- */
 
-.tfp-caladmin-layout {
+body.tfp-admin-calendar-view .tfp-caladmin-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 330px;
     gap: 26px;
     align-items: start;
 }
 
-.tfp-caladmin-controls {
+body.tfp-admin-calendar-view .tfp-caladmin-controls {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -137,34 +153,48 @@
     margin-bottom: 18px;
 }
 
-.tfp-caladmin-controls .tfp-caladmin-nav-btn:last-child {
+body.tfp-admin-calendar-view .tfp-caladmin-controls .tfp-caladmin-nav-btn:first-child {
+    justify-self: start;
+}
+
+body.tfp-admin-calendar-view .tfp-caladmin-controls .tfp-caladmin-nav-btn:last-child {
     justify-self: end;
 }
 
-.tfp-caladmin-nav-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 15px;
-    border: 1px solid #d9d9d9;
-    border-radius: 8px;
-    background: #fff;
-    color: var(--tfp-dash-text, #151411);
-    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
+body.tfp-admin-calendar-view .tfp-caladmin-nav-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 9px 15px !important;
+    border: 1px solid #d9d9d9 !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    color: #151411 !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
     transition: background-color .15s ease, border-color .15s ease;
 }
 
-.tfp-caladmin-nav-btn:hover {
-    background: #f4f4f4;
-    border-color: #c2c2c2;
+body.tfp-admin-calendar-view .tfp-caladmin-nav-btn:hover {
+    background: #f4f4f4 !important;
+    border-color: #c2c2c2 !important;
+    color: #151411 !important;
 }
 
-.tfp-caladmin-month-title {
+body.tfp-admin-calendar-view .tfp-caladmin-nav-btn span {
+    color: inherit !important;
+}
+
+body.tfp-admin-calendar-view .tfp-caladmin-month-title {
     margin: 0;
-    color: var(--tfp-dash-text, #151411);
+    color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 22px;
     font-weight: 750;
@@ -172,14 +202,14 @@
     text-align: center;
 }
 
-.tfp-caladmin-weekdays {
+body.tfp-admin-calendar-view .tfp-caladmin-weekdays {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 8px;
 }
 
-.tfp-caladmin-weekday {
+body.tfp-admin-calendar-view .tfp-caladmin-weekday {
     padding: 4px 0;
     color: #9b9b9b;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
@@ -188,198 +218,226 @@
     text-align: center;
 }
 
-.tfp-caladmin-grid {
+body.tfp-admin-calendar-view .tfp-caladmin-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 8px;
 }
 
-.tfp-caladmin-day {
+body.tfp-admin-calendar-view .tfp-caladmin-day,
+body.tfp-admin-calendar-view button.tfp-caladmin-day,
+body.tfp-admin-calendar-view div.tfp-caladmin-day {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    min-height: 92px;
-    padding: 9px 9px 8px;
-    border: 1px solid #e7e7e7;
-    border-radius: 10px;
-    background: #fff;
-    color: var(--tfp-dash-text, #151411);
-    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    text-align: left;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    width: auto !important;
+    min-height: 92px !important;
+    margin: 0 !important;
+    padding: 9px 9px 8px !important;
+    border: 1px solid #e7e7e7 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    color: #151411 !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    text-align: left !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
     appearance: none;
+    -webkit-appearance: none;
     cursor: pointer;
     transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
 }
 
-button.tfp-caladmin-day:hover {
-    border-color: #b9cfd1;
+body.tfp-admin-calendar-view button.tfp-caladmin-day:hover {
+    border-color: #b9cfd1 !important;
+    background: #ffffff !important;
+    color: #151411 !important;
     box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
 }
 
-.tfp-caladmin-day.is-inactive {
-    background: #fbfbfb;
+body.tfp-admin-calendar-view .tfp-caladmin-day.is-inactive {
+    border-color: #eeeeee !important;
+    background: #fbfbfb !important;
     cursor: default;
 }
 
-.tfp-caladmin-day.is-inactive .tfp-caladmin-day-num {
-    color: #c6c6c6;
+body.tfp-admin-calendar-view .tfp-caladmin-day.is-inactive .tfp-caladmin-day-num {
+    color: #c6c6c6 !important;
 }
 
-.tfp-caladmin-day.is-today .tfp-caladmin-day-num {
-    color: var(--tfp-dash-teal, #00666e);
+body.tfp-admin-calendar-view .tfp-caladmin-day.is-today .tfp-caladmin-day-num {
+    color: var(--tfp-dash-teal, #00666e) !important;
 }
 
-.tfp-caladmin-day.is-offday {
-    border-color: #e4606a;
-    background: #fdeff0;
+body.tfp-admin-calendar-view .tfp-caladmin-day.is-offday {
+    border-color: #e4606a !important;
+    background: #fdeff0 !important;
 }
 
-.tfp-caladmin-day.is-selected {
-    border-color: var(--tfp-dash-teal, #00666e);
-    box-shadow: 0 0 0 1px var(--tfp-dash-teal, #00666e);
+body.tfp-admin-calendar-view .tfp-caladmin-day.is-selected {
+    border-color: var(--tfp-dash-teal, #00666e) !important;
+    box-shadow: 0 0 0 1px var(--tfp-dash-teal, #00666e) !important;
 }
 
-.tfp-caladmin-day.is-offday.is-selected {
-    border-color: #e4606a;
-    box-shadow: 0 0 0 1px #e4606a;
+body.tfp-admin-calendar-view .tfp-caladmin-day.is-offday.is-selected {
+    border-color: #e4606a !important;
+    box-shadow: 0 0 0 1px #e4606a !important;
 }
 
-.tfp-caladmin-day-num {
-    font-size: 15px;
-    font-weight: 650;
-    line-height: 1;
+body.tfp-admin-calendar-view .tfp-caladmin-day-num {
+    color: inherit !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 15px !important;
+    font-weight: 650 !important;
+    line-height: 1 !important;
 }
 
-.tfp-caladmin-today-dot {
+body.tfp-admin-calendar-view .tfp-caladmin-today-dot {
     position: absolute;
     top: 13px;
     left: 32px;
     width: 9px;
     height: 9px;
+    border: 0 !important;
     border-radius: 50%;
-    background: var(--tfp-dash-teal, #00666e);
+    background: var(--tfp-dash-teal, #00666e) !important;
+    box-shadow: none !important;
 }
 
 /* Event pills */
 
-.tfp-caladmin-pill {
-    display: block;
-    width: 100%;
-    padding: 3px 8px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.35;
+body.tfp-admin-calendar-view .tfp-caladmin-pill {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 3px 8px !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
+    text-decoration: none !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.tfp-caladmin-pill--meeting {
-    border-color: #bfe0e1;
-    background: #e2f3f1;
-    color: var(--tfp-dash-teal, #00666e);
+body.tfp-admin-calendar-view .tfp-caladmin-pill--meeting {
+    border-color: #bfe0e1 !important;
+    background: #e2f3f1 !important;
+    color: var(--tfp-dash-teal, #00666e) !important;
 }
 
-.tfp-caladmin-pill--off {
-    border-color: #f2c7cb;
-    background: #fbeaea;
-    color: var(--tfp-dash-status-danger, #af1e2d);
+body.tfp-admin-calendar-view .tfp-caladmin-pill--off {
+    border-color: #f2c7cb !important;
+    background: #fbeaea !important;
+    color: var(--tfp-dash-status-danger, #af1e2d) !important;
 }
 
 /* -------------------------------------------------------------------------
    Right sidebar (Select a day / Upcoming Off Days / Next Meetings)
    ------------------------------------------------------------------------- */
 
-.tfp-caladmin-sidebar {
+body.tfp-admin-calendar-view .tfp-caladmin-sidebar {
     display: flex;
     flex-direction: column;
     gap: 22px;
     padding: 20px 18px;
     border-radius: 12px;
-    background: #e8e8e8;
+    background: #e8e8e8 !important;
 }
 
-.tfp-caladmin-side-section h3 {
+body.tfp-admin-calendar-view .tfp-caladmin-side-section h3 {
     margin: 0 0 4px;
-    color: var(--tfp-dash-text, #151411);
+    color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 17px;
     font-weight: 750;
     letter-spacing: -.2px;
 }
 
-.tfp-caladmin-side-desc {
+body.tfp-admin-calendar-view .tfp-caladmin-side-desc {
     margin: 0 0 12px;
-    color: #5c5c5c;
+    color: #5c5c5c !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 12.5px;
     line-height: 1.45;
 }
 
-.tfp-caladmin-side-list {
+body.tfp-admin-calendar-view .tfp-caladmin-side-list {
     overflow: hidden;
     border: 1px solid rgba(0, 0, 0, .05);
     border-radius: 10px;
-    background: #fff;
+    background: #ffffff !important;
 }
 
-.tfp-caladmin-side-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    padding: 11px 13px;
-    border: 0;
-    border-bottom: 1px solid #ececec;
-    background: #fff;
-    color: var(--tfp-dash-text, #151411);
-    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 13px;
-    text-align: left;
+body.tfp-admin-calendar-view .tfp-caladmin-side-row,
+body.tfp-admin-calendar-view button.tfp-caladmin-side-row,
+body.tfp-admin-calendar-view div.tfp-caladmin-side-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 11px 13px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #ececec !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #151411 !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 13px !important;
+    text-align: left !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
 }
 
-.tfp-caladmin-side-row:last-child {
-    border-bottom: 0;
+body.tfp-admin-calendar-view .tfp-caladmin-side-row:last-child {
+    border-bottom: 0 !important;
 }
 
-.tfp-caladmin-side-row span {
-    font-weight: 650;
+body.tfp-admin-calendar-view .tfp-caladmin-side-row span {
+    color: #151411 !important;
+    font-weight: 650 !important;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.tfp-caladmin-side-row b {
+body.tfp-admin-calendar-view .tfp-caladmin-side-row b {
     flex: 0 0 auto;
-    color: #4b4b4b;
-    font-size: 12px;
-    font-weight: 500;
+    color: #4b4b4b !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
     white-space: nowrap;
 }
 
-.tfp-caladmin-side-row--meeting {
+body.tfp-admin-calendar-view .tfp-caladmin-side-row--meeting {
     cursor: pointer;
     transition: background-color .15s ease;
 }
 
-.tfp-caladmin-side-row--meeting:hover {
-    background: #f3fafa;
+body.tfp-admin-calendar-view .tfp-caladmin-side-row--meeting:hover,
+body.tfp-admin-calendar-view button.tfp-caladmin-side-row--meeting:hover {
+    background: #f3fafa !important;
+    color: #151411 !important;
 }
 
-.tfp-caladmin-side-row--empty {
-    color: #6b6b6b;
-    font-size: 12.5px;
+body.tfp-admin-calendar-view .tfp-caladmin-side-row--empty,
+body.tfp-admin-calendar-view div.tfp-caladmin-side-row--empty {
+    color: #6b6b6b !important;
+    font-size: 12.5px !important;
     cursor: default;
 }
 
 /* Select-a-day panel */
 
-.tfp-caladmin-day-empty {
+body.tfp-admin-calendar-view .tfp-caladmin-day-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -387,67 +445,67 @@ button.tfp-caladmin-day:hover {
     padding: 26px 18px 22px;
     border: 1px solid rgba(0, 0, 0, .06);
     border-radius: 10px;
-    background: #fff;
+    background: #ffffff !important;
     text-align: center;
 }
 
-.tfp-caladmin-day-empty__icon {
+body.tfp-admin-calendar-view .tfp-caladmin-day-empty__icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--tfp-dash-text, #151411);
+    color: #151411 !important;
 }
 
-.tfp-caladmin-day-empty p {
+body.tfp-admin-calendar-view .tfp-caladmin-day-empty p {
     margin: 0;
-    color: var(--tfp-dash-text, #151411);
+    color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 13px;
     font-weight: 700;
     line-height: 1.5;
 }
 
-.tfp-caladmin-day-card {
+body.tfp-admin-calendar-view .tfp-caladmin-day-card {
     padding: 14px;
     border: 1px solid rgba(0, 0, 0, .06);
     border-radius: 10px;
-    background: #fff;
+    background: #ffffff !important;
 }
 
-.tfp-caladmin-day-card__date {
+body.tfp-admin-calendar-view .tfp-caladmin-day-card__date {
     margin-bottom: 10px;
-    color: var(--tfp-dash-text, #151411);
+    color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 14px;
     font-weight: 750;
 }
 
-.tfp-caladmin-day-card__offday {
+body.tfp-admin-calendar-view .tfp-caladmin-day-card__offday {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-bottom: 10px;
 }
 
-.tfp-caladmin-day-card__offday .tfp-caladmin-pill {
-    width: auto;
+body.tfp-admin-calendar-view .tfp-caladmin-day-card__offday .tfp-caladmin-pill {
+    width: auto !important;
 }
 
-.tfp-caladmin-day-card__offday small {
-    color: #6b6b6b;
+body.tfp-admin-calendar-view .tfp-caladmin-day-card__offday small {
+    color: #6b6b6b !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 11px;
     font-weight: 600;
 }
 
-.tfp-caladmin-day-card__empty {
+body.tfp-admin-calendar-view .tfp-caladmin-day-card__empty {
     margin: 0;
-    color: #6b6b6b;
+    color: #6b6b6b !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 12.5px;
 }
 
-.tfp-caladmin-day-meetings {
+body.tfp-admin-calendar-view .tfp-caladmin-day-meetings {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -456,22 +514,22 @@ button.tfp-caladmin-day:hover {
     list-style: none;
 }
 
-.tfp-caladmin-day-meetings li {
+body.tfp-admin-calendar-view .tfp-caladmin-day-meetings li {
     padding: 10px 11px;
-    border: 1px solid #e9e9e9;
-    border-radius: 8px;
-    background: #fafafa;
+    border: 1px solid #e9e9e9 !important;
+    border-radius: 8px !important;
+    background: #fafafa !important;
 }
 
-.tfp-caladmin-day-meetings__row {
+body.tfp-admin-calendar-view .tfp-caladmin-day-meetings__row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 10px;
 }
 
-.tfp-caladmin-day-meetings__row strong {
-    color: var(--tfp-dash-text, #151411);
+body.tfp-admin-calendar-view .tfp-caladmin-day-meetings__row strong {
+    color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 12.5px;
     font-weight: 700;
@@ -480,40 +538,40 @@ button.tfp-caladmin-day:hover {
     white-space: nowrap;
 }
 
-.tfp-caladmin-day-meetings__row span {
+body.tfp-admin-calendar-view .tfp-caladmin-day-meetings__row span {
     flex: 0 0 auto;
-    color: var(--tfp-dash-teal, #00666e);
+    color: var(--tfp-dash-teal, #00666e) !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 11.5px;
     font-weight: 650;
 }
 
-.tfp-caladmin-day-meetings li small {
+body.tfp-admin-calendar-view .tfp-caladmin-day-meetings li small {
     display: block;
     margin-top: 2px;
-    color: #6b6b6b;
+    color: #6b6b6b !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 11px;
 }
 
-.tfp-caladmin-day-meetings__meta {
+body.tfp-admin-calendar-view .tfp-caladmin-day-meetings__meta {
     display: flex;
     align-items: center;
     gap: 12px;
     margin-top: 6px;
 }
 
-.tfp-caladmin-day-meetings__meta a {
-    color: var(--tfp-dash-teal, #00666e);
+body.tfp-admin-calendar-view .tfp-caladmin-day-meetings__meta a {
+    color: var(--tfp-dash-teal, #00666e) !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 11.5px;
     font-weight: 700;
-    text-decoration: underline;
+    text-decoration: underline !important;
     text-underline-offset: 2px;
 }
 
-.tfp-caladmin-day-meetings__meta em {
-    color: #8a8a8a;
+body.tfp-admin-calendar-view .tfp-caladmin-day-meetings__meta em {
+    color: #8a8a8a !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 11px;
     font-style: normal;
@@ -523,15 +581,15 @@ button.tfp-caladmin-day:hover {
    Tables (Off Days tab / Schedule Overview tab)
    ------------------------------------------------------------------------- */
 
-.tfp-caladmin-table-card {
+body.tfp-admin-calendar-view .tfp-caladmin-table-card {
     margin-bottom: 22px;
     border: 1px solid rgba(0, 0, 0, .07);
     border-radius: 12px;
-    background: #fff;
+    background: #ffffff !important;
     overflow: hidden;
 }
 
-.tfp-caladmin-table-card__head {
+body.tfp-admin-calendar-view .tfp-caladmin-table-card__head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -539,87 +597,89 @@ button.tfp-caladmin-day:hover {
     padding: 18px 20px 14px;
 }
 
-.tfp-caladmin-table-card__head h2 {
+body.tfp-admin-calendar-view .tfp-caladmin-table-card__head h2 {
     margin: 0;
-    color: var(--tfp-dash-text, #151411);
+    color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 18px;
     font-weight: 750;
     letter-spacing: -.2px;
 }
 
-.tfp-caladmin-table-card__head small {
-    color: #6b6b6b;
+body.tfp-admin-calendar-view .tfp-caladmin-table-card__head small {
+    color: #6b6b6b !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 12px;
 }
 
-.tfp-caladmin-table-wrap {
+body.tfp-admin-calendar-view .tfp-caladmin-table-wrap {
     overflow-x: auto;
 }
 
-.tfp-caladmin-table {
+body.tfp-admin-calendar-view .tfp-caladmin-table {
     width: 100%;
     min-width: 640px;
     border-collapse: collapse;
     text-align: left;
 }
 
-.tfp-caladmin-table th {
+body.tfp-admin-calendar-view .tfp-caladmin-table th {
     padding: 11px 20px;
-    border-top: 1px solid #e2e5e6;
-    border-bottom: 1px solid #e2e5e6;
-    background: #dfe3e4;
-    color: var(--tfp-dash-text, #151411);
+    border-top: 1px solid #e2e5e6 !important;
+    border-bottom: 1px solid #e2e5e6 !important;
+    background: #dfe3e4 !important;
+    color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 12.5px;
     font-weight: 700;
     white-space: nowrap;
 }
 
-.tfp-caladmin-table td {
+body.tfp-admin-calendar-view .tfp-caladmin-table td {
     padding: 13px 20px;
-    border-bottom: 1px solid #ececec;
-    color: var(--tfp-dash-text, #151411);
+    border-bottom: 1px solid #ececec !important;
+    background: #ffffff !important;
+    color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 13px;
     font-weight: 500;
     vertical-align: middle;
 }
 
-.tfp-caladmin-table tbody tr:last-child td {
-    border-bottom: 0;
+body.tfp-admin-calendar-view .tfp-caladmin-table tbody tr:last-child td {
+    border-bottom: 0 !important;
 }
 
-.tfp-caladmin-table tbody tr:hover td {
-    background: #f7fafa;
+body.tfp-admin-calendar-view .tfp-caladmin-table tbody tr:hover td {
+    background: #f7fafa !important;
 }
 
-.tfp-caladmin-table td strong {
+body.tfp-admin-calendar-view .tfp-caladmin-table td strong {
     font-weight: 700;
+    color: #151411 !important;
 }
 
-.tfp-caladmin-table-empty {
+body.tfp-admin-calendar-view .tfp-caladmin-table-empty {
     color: #6b6b6b !important;
     text-align: center;
 }
 
-.tfp-caladmin-scope {
+body.tfp-admin-calendar-view .tfp-caladmin-scope {
     display: inline-block;
     padding: 3px 9px;
-    border: 1px solid #bfe0e1;
-    border-radius: 6px;
-    background: #e2f3f1;
-    color: var(--tfp-dash-teal, #00666e);
-    font-size: 11px;
-    font-weight: 700;
+    border: 1px solid #bfe0e1 !important;
+    border-radius: 6px !important;
+    background: #e2f3f1 !important;
+    color: var(--tfp-dash-teal, #00666e) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
 }
 
 /* -------------------------------------------------------------------------
    Modals (Off Day / Add Meeting)
    ------------------------------------------------------------------------- */
 
-.tfp-caladmin-modal {
+body.tfp-admin-calendar-view .tfp-caladmin-modal {
     position: fixed;
     inset: 0;
     z-index: 100000;
@@ -629,29 +689,30 @@ button.tfp-caladmin-day:hover {
     padding: 20px;
 }
 
-.tfp-caladmin-modal[hidden] {
+body.tfp-admin-calendar-view .tfp-caladmin-modal[hidden] {
     display: none;
 }
 
-.tfp-caladmin-modal__backdrop {
+body.tfp-admin-calendar-view .tfp-caladmin-modal__backdrop {
     position: absolute;
     inset: 0;
     background: rgba(20, 20, 20, .5);
 }
 
-.tfp-caladmin-modal__box {
+body.tfp-admin-calendar-view .tfp-caladmin-modal__box {
     position: relative;
     width: 100%;
     max-width: 480px;
     max-height: calc(100vh - 40px);
     overflow-y: auto;
     padding: 22px 22px 18px;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 18px 50px rgba(0, 0, 0, .22);
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .22) !important;
 }
 
-.tfp-caladmin-modal__head {
+body.tfp-admin-calendar-view .tfp-caladmin-modal__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -659,79 +720,86 @@ button.tfp-caladmin-day:hover {
     margin-bottom: 16px;
 }
 
-.tfp-caladmin-modal__head h3 {
+body.tfp-admin-calendar-view .tfp-caladmin-modal__head h3 {
     margin: 0;
-    color: var(--tfp-dash-text, #151411);
+    color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 18px;
     font-weight: 750;
 }
 
-.tfp-caladmin-modal__close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 0;
-    border-radius: 8px;
-    background: #f1f1f1;
-    color: var(--tfp-dash-text, #151411);
-    font-size: 20px;
-    line-height: 1;
+body.tfp-admin-calendar-view .tfp-caladmin-modal__close,
+body.tfp-admin-calendar-view button.tfp-caladmin-modal__close {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: #f1f1f1 !important;
+    color: #151411 !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
     cursor: pointer;
 }
 
-.tfp-caladmin-modal__close:hover {
-    background: #e5e5e5;
+body.tfp-admin-calendar-view .tfp-caladmin-modal__close:hover {
+    background: #e5e5e5 !important;
+    color: #151411 !important;
 }
 
-.tfp-caladmin-form-grid {
+body.tfp-admin-calendar-view .tfp-caladmin-form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
 }
 
-.tfp-caladmin-field {
+body.tfp-admin-calendar-view .tfp-caladmin-field {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
-.tfp-caladmin-field--full {
+body.tfp-admin-calendar-view .tfp-caladmin-field--full {
     grid-column: 1 / -1;
 }
 
-.tfp-caladmin-field span {
-    color: var(--tfp-dash-text, #151411);
+body.tfp-admin-calendar-view .tfp-caladmin-field span {
+    color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 12px;
     font-weight: 700;
 }
 
-.tfp-caladmin-field input,
-.tfp-caladmin-field select {
+body.tfp-admin-calendar-view .tfp-caladmin-field input,
+body.tfp-admin-calendar-view .tfp-caladmin-field select {
     width: 100%;
     box-sizing: border-box;
-    padding: 10px 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    background: #fdfdfd;
-    color: var(--tfp-dash-text, #151411);
-    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
-    font-size: 13.5px;
+    margin: 0 !important;
+    padding: 10px 12px !important;
+    border: 1px solid #dddddd !important;
+    border-radius: 8px !important;
+    background: #fdfdfd !important;
+    color: #151411 !important;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif) !important;
+    font-size: 13.5px !important;
+    box-shadow: none !important;
     transition: border-color .15s ease, background-color .15s ease;
 }
 
-.tfp-caladmin-field input:focus,
-.tfp-caladmin-field select:focus {
+body.tfp-admin-calendar-view .tfp-caladmin-field input:focus,
+body.tfp-admin-calendar-view .tfp-caladmin-field select:focus {
     outline: none;
-    border-color: var(--tfp-dash-teal, #00666e);
-    background: #fff;
-    box-shadow: 0 0 0 2px rgba(0, 102, 110, .1);
+    border-color: var(--tfp-dash-teal, #00666e) !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(0, 102, 110, .1) !important;
 }
 
-.tfp-caladmin-modal__actions {
+body.tfp-admin-calendar-view .tfp-caladmin-modal__actions {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -739,17 +807,17 @@ button.tfp-caladmin-day:hover {
     margin-top: 18px;
 }
 
-.tfp-caladmin-form-status {
+body.tfp-admin-calendar-view .tfp-caladmin-form-status {
     min-height: 16px;
     margin-top: 10px;
-    color: var(--tfp-dash-status-danger, #af1e2d);
+    color: var(--tfp-dash-status-danger, #af1e2d) !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 12px;
     font-weight: 600;
 }
 
-.tfp-caladmin-form-status.is-success {
-    color: var(--tfp-dash-teal, #00666e);
+body.tfp-admin-calendar-view .tfp-caladmin-form-status.is-success {
+    color: var(--tfp-dash-teal, #00666e) !important;
 }
 
 /* -------------------------------------------------------------------------
@@ -757,11 +825,11 @@ button.tfp-caladmin-day:hover {
    ------------------------------------------------------------------------- */
 
 @media (max-width: 1180px) {
-    .tfp-caladmin-layout {
+    body.tfp-admin-calendar-view .tfp-caladmin-layout {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .tfp-caladmin-sidebar {
+    body.tfp-admin-calendar-view .tfp-caladmin-sidebar {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
         gap: 18px;
@@ -769,49 +837,49 @@ button.tfp-caladmin-day:hover {
 }
 
 @media (max-width: 760px) {
-    .tfp-caladmin-header {
+    body.tfp-admin-calendar-view .tfp-caladmin-header {
         flex-wrap: wrap;
     }
 
-    .tfp-caladmin-header-actions {
+    body.tfp-admin-calendar-view .tfp-caladmin-header-actions {
         width: 100%;
     }
 
-    .tfp-caladmin-header-actions .tfp-caladmin-btn {
+    body.tfp-admin-calendar-view .tfp-caladmin-header-actions .tfp-caladmin-btn {
         flex: 1;
     }
 
-    .tfp-caladmin-tabs {
+    body.tfp-admin-calendar-view .tfp-caladmin-tabs {
         gap: 20px;
         overflow-x: auto;
     }
 
-    .tfp-caladmin-controls {
+    body.tfp-admin-calendar-view .tfp-caladmin-controls {
         grid-template-columns: auto 1fr auto;
     }
 
-    .tfp-caladmin-month-title {
+    body.tfp-admin-calendar-view .tfp-caladmin-month-title {
         font-size: 18px;
     }
 
-    .tfp-caladmin-day {
-        min-height: 72px;
-        padding: 7px 6px 6px;
+    body.tfp-admin-calendar-view .tfp-caladmin-day {
+        min-height: 72px !important;
+        padding: 7px 6px 6px !important;
     }
 
-    .tfp-caladmin-today-dot {
+    body.tfp-admin-calendar-view .tfp-caladmin-today-dot {
         top: 11px;
         left: 26px;
         width: 7px;
         height: 7px;
     }
 
-    .tfp-caladmin-pill {
-        padding: 2px 5px;
-        font-size: 10px;
+    body.tfp-admin-calendar-view .tfp-caladmin-pill {
+        padding: 2px 5px !important;
+        font-size: 10px !important;
     }
 
-    .tfp-caladmin-form-grid {
+    body.tfp-admin-calendar-view .tfp-caladmin-form-grid {
         grid-template-columns: 1fr;
     }
 }
