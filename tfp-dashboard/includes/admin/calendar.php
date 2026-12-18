@@ -605,7 +605,7 @@ function tfp_admin_calendar_render_day_panel($payload) {
         <p class="tfp-caladmin-side-desc"><?php esc_html_e('Click any date to see details', 'tfp-dashboard'); ?></p>
         <div class="tfp-caladmin-day-empty">
             <div class="tfp-caladmin-day-empty__icon" aria-hidden="true">
-                <svg width="34" height="34" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="14" rx="2"/><path d="M6 2v4"/><path d="M14 2v4"/><path d="M2.5 8.5h15"/><circle cx="7" cy="12" r=".7"/><circle cx="10" cy="12" r=".7"/><circle cx="13" cy="12" r=".7"/><circle cx="7" cy="15" r=".7"/><circle cx="10" cy="15" r=".7"/></svg>
+                <img src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/Group-297777-5.png'); ?>" alt="">
             </div>
             <p><?php esc_html_e('Click a date on the calendar to see meetings and details.', 'tfp-dashboard'); ?></p>
         </div>

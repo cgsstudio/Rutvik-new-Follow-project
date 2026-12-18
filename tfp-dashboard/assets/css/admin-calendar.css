@@ -588,6 +588,13 @@ div.tfp-caladmin-side-row--empty {
     color: #151411 !important;
 }
 
+.tfp-caladmin-day-empty__icon img {
+    display: block;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
 .tfp-caladmin-day-empty p {
     margin: 0;
     color: #151411 !important;
