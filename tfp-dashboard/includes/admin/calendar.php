@@ -236,6 +236,11 @@ function tfp_admin_calendar_all_off_days() {
 function tfp_admin_calendar_meeting_row($args) {
     $time = isset($args['time']) ? (string) $args['time'] : '00:00';
     $date = isset($args['date']) ? (string) $args['date'] : '';
+    $tz_label = $date ? date_i18n('T', strtotime($date . ' ' . $time)) : '';
+    // Clean up verbose offsets like "GMT+0000" into a short label.
+    if (preg_match('/^GMT([+-])(\d{2})(\d{2})$/', $tz_label, $m)) {
+        $tz_label = ($m[1] . $m[2] . $m[3]) === '+0000' ? 'UTC' : 'GMT' . $m[1] . (int) $m[2] . ':' . $m[3];
+    }
     return [
         'id' => (string) ($args['id'] ?? ''),
         'type' => (string) ($args['type'] ?? 'recurring'),
@@ -245,7 +250,7 @@ function tfp_admin_calendar_meeting_row($args) {
         'date' => $date,
         'time' => $time,
         'start_label' => $date ? date_i18n(get_option('time_format'), strtotime($date . ' ' . $time)) : $time,
-        'tz_label' => $date ? date_i18n('T', strtotime($date . ' ' . $time)) : '',
+        'tz_label' => $tz_label,
         'schedule' => (string) ($args['schedule'] ?? ''),
         'facilitator' => (string) ($args['facilitator'] ?? ''),
         'facilitator_avatar' => (string) ($args['facilitator_avatar'] ?? ''),
