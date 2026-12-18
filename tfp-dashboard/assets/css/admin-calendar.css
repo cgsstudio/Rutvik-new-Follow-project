@@ -197,7 +197,7 @@ button.tfp-caladmin-link-btn {
     color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 22px;
-    font-weight: 750;
+    font-weight: 600;
     letter-spacing: -.3px;
     text-align: center;
 }
