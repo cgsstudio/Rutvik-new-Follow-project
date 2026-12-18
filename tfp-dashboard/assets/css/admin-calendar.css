@@ -355,7 +355,7 @@ button.tfp-caladmin-day:hover {
     gap: 22px;
     padding: 20px 18px;
     border-radius: 12px;
-    background: #e8e8e8 !important;
+    background: #dee2e2 !important;
 }
 
 .tfp-caladmin-side-section h3 {
@@ -850,7 +850,7 @@ button.tfp-caladmin-day-card__close {
     padding: 26px 28px 22px;
     border: 0 !important;
     border-radius: 16px !important;
-    background: #e8e8e8 !important;
+    background: #dee2e2 !important;
     box-shadow: 0 18px 50px rgba(0, 0, 0, .22) !important;
 }
 
