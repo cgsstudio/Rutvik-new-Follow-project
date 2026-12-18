@@ -998,10 +998,7 @@ function tfp_admin_calendar_render() {
                         </label>
                         <label class="tfp-caladmin-field tfp-caladmin-field--full">
                             <span><?php esc_html_e('Start Date', 'tfp-dashboard'); ?></span>
-                            <span class="tfp-caladmin-input-wrap">
-                                <input type="date" name="date" required>
-                                <span class="tfp-caladmin-input-icon tfp-caladmin-input-icon--trigger" data-date-trigger><img src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/Vector-1-1.png'); ?>" alt="" aria-hidden="true"></span>
-                            </span>
+                            <input type="date" name="date" required>
                         </label>
                         <div class="tfp-caladmin-field tfp-caladmin-field--full tfp-caladmin-field-row">
                             <label class="tfp-caladmin-field">
@@ -1011,14 +1008,14 @@ function tfp_admin_calendar_render() {
                                     <span class="tfp-caladmin-input-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
                                 </span>
                             </label>
-                            <label class="tfp-caladmin-field">
+                            <label class="tfp-caladmin-field tfp-caladmin-field--caret">
                                 <span><?php esc_html_e('AM/PM', 'tfp-dashboard'); ?></span>
                                 <select name="ampm">
                                     <option value="AM"><?php esc_html_e('AM', 'tfp-dashboard'); ?></option>
                                     <option value="PM"><?php esc_html_e('PM', 'tfp-dashboard'); ?></option>
                                 </select>
                             </label>
-                            <label class="tfp-caladmin-field">
+                            <label class="tfp-caladmin-field tfp-caladmin-field--caret">
                                 <span><?php esc_html_e('Zone', 'tfp-dashboard'); ?></span>
                                 <select name="zone">
                                     <option value="PST">PST</option>
