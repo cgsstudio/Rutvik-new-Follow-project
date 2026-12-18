@@ -461,6 +461,112 @@ div.tfp-caladmin-side-row--empty {
     cursor: default;
 }
 
+/* Off Days tab — gray row cards (Figma 111-3166). */
+
+.tfp-caladmin-offlist {
+    padding: 4px 0 20px;
+}
+
+.tfp-caladmin-offlist__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 16px;
+}
+
+.tfp-caladmin-offlist__head h2 {
+    margin: 0;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
+    font-size: 17px;
+    font-weight: 700;
+    color: #151411;
+}
+
+.tfp-caladmin-offlist__rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tfp-caladmin-offcard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 10px;
+    padding: 13px 20px;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: #ededed !important;
+}
+
+.tfp-caladmin-offcard__main {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.tfp-caladmin-offcard__main strong {
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: #151411;
+}
+
+.tfp-caladmin-offcard__main span {
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #6b6b6b;
+}
+
+.tfp-caladmin-offcard__side {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+}
+
+.tfp-caladmin-offcard__date {
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #af1e2d;
+}
+
+.tfp-caladmin-offcard__remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #3a3a3a !important;
+}
+
+.tfp-caladmin-offcard__remove svg {
+    flex: 0 0 auto;
+    color: #af1e2d;
+}
+
+.tfp-caladmin-offcard__remove:hover {
+    color: #151411 !important;
+}
+
+.tfp-caladmin-offcard--empty {
+    justify-content: center;
+    color: #6b6b6b;
+    font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
+    font-size: 13px;
+    font-weight: 500;
+}
+
 /* Select-a-day panel + day detail popup */
 
 .tfp-caladmin-day-empty {

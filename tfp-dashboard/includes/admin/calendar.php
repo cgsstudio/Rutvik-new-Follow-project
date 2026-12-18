@@ -744,7 +744,7 @@ function tfp_admin_calendar_render() {
         <div class="tfp-admin-main">
             <div class="tfp-admin-mobilebar"><button type="button" class="tfp-admin-mobilebar-toggle" data-tfp-admin-toggle aria-controls="tfp-admin-sidebar" aria-expanded="false" aria-label="<?php esc_attr_e('Open admin menu', 'tfp-dashboard'); ?>"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.25" y="2.25" width="13.5" height="13.5" rx="1.4" stroke="currentColor" stroke-width="1.8"/><path d="M7 2.8V15.2" stroke="currentColor" stroke-width="1.8"/></svg></button><span><?php esc_html_e('Admin Console', 'tfp-dashboard'); ?></span></div>
 
-            <div class="tfp-admin-breadcrumb"><span><?php esc_html_e('Admin', 'tfp-dashboard'); ?></span><b>/</b><strong><?php esc_html_e('Calendar', 'tfp-dashboard'); ?></strong></div>
+            <div class="tfp-admin-breadcrumb"><span><?php esc_html_e('Admin', 'tfp-dashboard'); ?></span><b>/</b><strong><?php esc_html_e('Calendar', 'tfp-dashboard'); ?></strong><?php if ($tab === 'off-days') : ?><b>/</b><strong><?php esc_html_e('Off Days', 'tfp-dashboard'); ?></strong><?php elseif ($tab === 'overview') : ?><b>/</b><strong><?php esc_html_e('Schedule Overview', 'tfp-dashboard'); ?></strong><?php endif; ?></div>
 
             <header class="tfp-admin-page-header tfp-caladmin-header">
                 <div>
@@ -769,31 +769,34 @@ function tfp_admin_calendar_render() {
                 </nav>
 
                 <?php if ($tab === 'off-days') : ?>
-                    <section class="tfp-caladmin-table-card">
-                        <div class="tfp-caladmin-table-card__head">
-                            <h2><?php esc_html_e('Global Off Days', 'tfp-dashboard'); ?></h2>
-                            <small><?php echo esc_html(sprintf(_n('%d off day', '%d off days', count($all_off_days), 'tfp-dashboard'), count($all_off_days))); ?></small>
+                    <section class="tfp-caladmin-offlist">
+                        <div class="tfp-caladmin-offlist__head">
+                            <h2><?php esc_html_e('These dates are skipped globally across all cohort schedules.', 'tfp-dashboard'); ?></h2>
+                            <button type="button" class="tfp-caladmin-btn" data-open-offday-modal>
+                                <img class="tfp-caladmin-btn__icon" src="<?php echo esc_url('https://thefollowproject.com/thefollowprojectstaging/wp-content/uploads/2026/12/Black-plus.png'); ?>" alt="" aria-hidden="true"> <?php esc_html_e('Add Off Day', 'tfp-dashboard'); ?>
+                            </button>
                         </div>
-                        <div class="tfp-caladmin-table-wrap">
-                            <table class="tfp-caladmin-table">
-                                <thead><tr><th><?php esc_html_e('Name', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Date', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Day', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Scope', 'tfp-dashboard'); ?></th><th><?php esc_html_e('Actions', 'tfp-dashboard'); ?></th></tr></thead>
-                                <tbody>
-                                <?php if ($all_off_days) : ?>
-                                    <?php foreach ($all_off_days as $off) : ?>
-                                        <tr>
-                                            <td><strong><?php echo esc_html($off['name']); ?></strong></td>
-                                            <td><?php echo esc_html(date_i18n('M j, Y', strtotime($off['date']))); ?></td>
-                                            <td><?php echo esc_html(date_i18n('l', strtotime($off['date']))); ?></td>
-                                            <td><span class="tfp-caladmin-scope"><?php esc_html_e('Global', 'tfp-dashboard'); ?></span></td>
-                                            <td><button type="button" class="tfp-caladmin-link-btn is-danger" data-delete-offday="<?php echo esc_attr($off['id']); ?>"><?php esc_html_e('Delete', 'tfp-dashboard'); ?></button></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else : ?>
-                                    <tr><td colspan="5" class="tfp-caladmin-table-empty"><?php esc_html_e('No global off days yet. Use the “Off Day” button to add one.', 'tfp-dashboard'); ?></td></tr>
-                                <?php endif; ?>
-                                </tbody>
-                            </table>
-                        </div>
+                        <?php if ($all_off_days) : ?>
+                            <ul class="tfp-caladmin-offlist__rows">
+                                <?php foreach ($all_off_days as $off) : ?>
+                                    <li class="tfp-caladmin-offcard">
+                                        <div class="tfp-caladmin-offcard__main">
+                                            <strong><?php echo esc_html($off['name']); ?></strong>
+                                            <span><?php esc_html_e('All Cohorts', 'tfp-dashboard'); ?></span>
+                                        </div>
+                                        <div class="tfp-caladmin-offcard__side">
+                                            <span class="tfp-caladmin-offcard__date"><?php echo esc_html(date_i18n('F j, Y', strtotime($off['date']))); ?></span>
+                                            <button type="button" class="tfp-caladmin-offcard__remove" data-delete-offday="<?php echo esc_attr($off['id']); ?>">
+                                                <?php esc_html_e('Remove', 'tfp-dashboard'); ?>
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                                            </button>
+                                        </div>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else : ?>
+                            <div class="tfp-caladmin-offcard tfp-caladmin-offcard--empty"><?php esc_html_e('No global off days yet.', 'tfp-dashboard'); ?></div>
+                        <?php endif; ?>
                     </section>
 
                 <?php elseif ($tab === 'overview') : ?>

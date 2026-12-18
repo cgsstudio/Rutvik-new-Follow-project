@@ -335,7 +335,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var meetingBtn = event.target.closest('[data-delete-meeting]');
 
         if (offBtn) {
-            if (!window.confirm('Delete this off day?')) return;
+            if (!window.confirm('Remove this off day?')) return;
             offBtn.disabled = true;
             post('tfp_admin_calendar_delete_off_day', { off_day_id: offBtn.getAttribute('data-delete-offday') })
                 .then(function (json) {
