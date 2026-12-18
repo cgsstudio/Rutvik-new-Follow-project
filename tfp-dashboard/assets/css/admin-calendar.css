@@ -356,7 +356,7 @@ button.tfp-caladmin-day:hover {
     color: #151411 !important;
     font-family: var(--tfp-dash-font, 'Eudoxus Sans', sans-serif);
     font-size: 17px;
-    font-weight: 750;
+    font-weight: 600;
     letter-spacing: -.2px;
 }
 
