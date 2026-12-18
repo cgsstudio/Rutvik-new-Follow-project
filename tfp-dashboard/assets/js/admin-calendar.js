@@ -330,6 +330,23 @@ document.addEventListener('DOMContentLoaded', function () {
      * Delete actions (off days / one-off meetings)
      * ------------------------------------------------------------------- */
 
+    /* Custom date-field icon opens the native date picker. */
+    document.addEventListener('click', function (event) {
+        var trigger = event.target.closest('[data-date-trigger]');
+        if (!trigger) return;
+        var wrap = trigger.parentElement;
+        var input = wrap ? wrap.querySelector('input[type="date"]') : null;
+        if (!input) return;
+        input.focus();
+        if (typeof input.showPicker === 'function') {
+            try {
+                input.showPicker();
+            } catch (err) {
+                /* Focus fallback when the browser blocks programmatic open. */
+            }
+        }
+    });
+
     document.addEventListener('click', function (event) {
         var offBtn = event.target.closest('[data-delete-offday]');
         var meetingBtn = event.target.closest('[data-delete-meeting]');

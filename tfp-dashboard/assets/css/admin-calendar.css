@@ -1099,22 +1099,34 @@ button.tfp-caladmin-modal__close {
     pointer-events: none;
 }
 
-/*
- * The native date-picker glyph (Chrome/Edge/Safari/Firefox) is hidden behind
- * the white-backed custom icon; the transparent trigger stays on top so the
- * field is still clickable and opens the date picker.
- */
-.tfp-caladmin-input-wrap input[type="date"]::-webkit-calendar-picker-indicator {
-    position: absolute !important;
-    top: 0 !important;
-    right: 0 !important;
-    width: 46px !important;
-    height: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
+/* Date field: single custom icon (design asset) acts as the picker trigger. */
+
+.tfp-caladmin-input-icon--trigger {
+    top: 0;
+    right: 0;
+    width: 46px;
+    height: 100%;
+    transform: none;
+    justify-content: flex-end;
+    padding: 0 13px 0 0;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.tfp-caladmin-input-icon--trigger img {
+    display: block;
+    width: 19px;
+    height: 19px;
+    object-fit: contain;
+}
+
+/* Remove the native date-picker glyph so exactly one icon shows. */
+.tfp-caladmin-input-wrap input[type="date"]::-webkit-calendar-picker-indicator,
+.tfp-caladmin-input-wrap input[type="date"]::-webkit-calendar-picker {
+    display: none !important;
     opacity: 0 !important;
-    z-index: 3;
-    cursor: pointer !important;
+    width: 0 !important;
+    height: 0 !important;
 }
 
 /* Selects with teal chevron (AM/PM, Zone) */
